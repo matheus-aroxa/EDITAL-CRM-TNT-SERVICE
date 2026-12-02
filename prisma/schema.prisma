@@ -1,0 +1,585 @@
+// Modelo de dados do CRM
+// Convenção: nomes em inglês no código; textos da interface ficam nos dicionários de idioma (src/i18n).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ───────────── Usuários e acesso ─────────────
+
+enum Role {
+  ADMIN // tudo, inclusive usuários e configurações
+  SALES // comercial: clientes, pedidos, orçamentos
+  TECHNICIAN // técnico: agenda, vistorias, chamados
+  VIEWER // somente leitura
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(SALES)
+  active       Boolean  @default(true)
+  locale       String   @default("it")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  ownedAccounts      Account[]       @relation("AccountOwner")
+  ownedOpportunities Opportunity[]   @relation("OpportunityOwner")
+  activities         Activity[]      @relation("ActivityAssignee")
+  tickets            Ticket[]        @relation("TicketAssignee")
+  deadlines          Deadline[]      @relation("DeadlineAssignee")
+  notes              Note[]
+  documents          Document[]
+  communications     Communication[]
+  notifications      Notification[]
+  auditLogs          AuditLog[]
+  quotes             Quote[]
+}
+
+// ───────────── Classificações configuráveis ─────────────
+// Setor, necessidade, canal de aquisição e categoria de pedido são listas editáveis pelo administrador.
+
+enum LookupKind {
+  SECTOR
+  NEED
+  CHANNEL
+  REQUEST_CATEGORY
+  SITE_TYPE
+}
+
+model Lookup {
+  id      String     @id @default(cuid())
+  kind    LookupKind
+  labelIt String
+  labelPt String
+  order   Int        @default(0)
+  active  Boolean    @default(true)
+
+  accountsBySector  Account[]     @relation("AccountSector")
+  accountsByNeed    Account[]     @relation("AccountNeed")
+  accountsByChannel Account[]     @relation("AccountChannel")
+  opportunities     Opportunity[]
+  sites             Site[]
+
+  @@index([kind])
+}
+
+// ───────────── Cadastros ─────────────
+
+enum AccountType {
+  PROSPECT
+  CUSTOMER
+  PARTNER
+}
+
+model Account {
+  id         String      @id @default(cuid())
+  type       AccountType @default(PROSPECT)
+  name       String
+  legalName  String?
+  vatNumber  String?
+  taxCode    String?
+  email      String?
+  phone      String?
+  website    String?
+  address    String?
+  city       String?
+  province   String?
+  postalCode String?
+  country    String?     @default("IT")
+  notes      String?
+
+  sectorId  String?
+  sector    Lookup? @relation("AccountSector", fields: [sectorId], references: [id])
+  needId    String?
+  need      Lookup? @relation("AccountNeed", fields: [needId], references: [id])
+  channelId String?
+  channel   Lookup? @relation("AccountChannel", fields: [channelId], references: [id])
+
+  ownerId String?
+  owner   User?   @relation("AccountOwner", fields: [ownerId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  contacts       Contact[]
+  sites          Site[]
+  assets         Asset[]
+  opportunities  Opportunity[]
+  activities     Activity[]
+  tickets        Ticket[]
+  deadlines      Deadline[]
+  noteEntries    Note[]
+  documents      Document[]
+  communications Communication[]
+
+  @@index([type])
+  @@index([name])
+}
+
+model Contact {
+  id        String   @id @default(cuid())
+  accountId String
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  firstName String
+  lastName  String?
+  jobTitle  String?
+  email     String?
+  phone     String?
+  isPrimary Boolean  @default(false)
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  opportunities  Opportunity[]
+  communications Communication[]
+}
+
+// Local de intervenção: o endereço físico onde está ou estará a instalação (galpão, usina, telhado...)
+model Site {
+  id         String   @id @default(cuid())
+  accountId  String
+  account    Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  name       String
+  address    String?
+  city       String?
+  province   String?
+  postalCode String?
+  latitude   Float?
+  longitude  Float?
+  siteTypeId String?
+  siteType   Lookup?  @relation(fields: [siteTypeId], references: [id])
+  notes      String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  assets        Asset[]
+  opportunities Opportunity[]
+  activities    Activity[]
+  tickets       Ticket[]
+  deadlines     Deadline[]
+  documents     Document[]
+}
+
+// Instalação/equipamento tratado (ex.: sistema fotovoltaico de 50 kW)
+model Asset {
+  id            String    @id @default(cuid())
+  accountId     String
+  account       Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  siteId        String?
+  site          Site?     @relation(fields: [siteId], references: [id], onDelete: SetNull)
+  name          String
+  category      String?
+  brandModel    String?
+  powerKw       Float?
+  installedAt   DateTime?
+  warrantyUntil DateTime?
+  notes         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  deadlines Deadline[]
+  tickets   Ticket[]
+}
+
+// ───────────── Pedidos / oportunidades e funil ─────────────
+
+enum OpportunityStage {
+  NEW // pedido recebido
+  QUALIFIED // pedido qualificado
+  INSPECTION // vistoria
+  DATA_COLLECTION // coleta de dados
+  PROPOSAL // elaboração da proposta
+  NEGOTIATION // negociação
+  WON // ganho
+  LOST // perdido
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+model Opportunity {
+  id                String           @id @default(cuid())
+  code              Int              @unique @default(autoincrement())
+  title             String
+  description       String?
+  stage             OpportunityStage @default(NEW)
+  priority          Priority         @default(MEDIUM)
+  estimatedValue    Decimal?         @db.Decimal(12, 2)
+  probability       Int?
+  expectedCloseDate DateTime?
+  lostReason        String?
+  closedAt          DateTime?
+  stageChangedAt    DateTime         @default(now())
+
+  accountId  String
+  account    Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  contactId  String?
+  contact    Contact? @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  siteId     String?
+  site       Site?    @relation(fields: [siteId], references: [id], onDelete: SetNull)
+  categoryId String?
+  category   Lookup?  @relation(fields: [categoryId], references: [id])
+  ownerId    String?
+  owner      User?    @relation("OpportunityOwner", fields: [ownerId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  quotes         Quote[]
+  activities     Activity[]
+  documents      Document[]
+  notes          Note[]
+  communications Communication[]
+  checklists     Checklist[]
+  stageHistory   StageHistory[]
+
+  @@index([stage])
+}
+
+// Histórico de mudança de fase: base para o relatório de tempos de atendimento
+model StageHistory {
+  id            String            @id @default(cuid())
+  opportunityId String
+  opportunity   Opportunity       @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  fromStage     OpportunityStage?
+  toStage       OpportunityStage
+  changedById   String?
+  changedAt     DateTime          @default(now())
+}
+
+// ───────────── Orçamentos (com versões) ─────────────
+
+enum QuoteStatus {
+  DRAFT
+  SENT
+  ACCEPTED
+  REJECTED
+  SUPERSEDED
+}
+
+model Quote {
+  id            String      @id @default(cuid())
+  opportunityId String
+  opportunity   Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  number        String
+  version       Int         @default(1)
+  title         String
+  status        QuoteStatus @default(DRAFT)
+  total         Decimal     @default(0) @db.Decimal(12, 2)
+  validUntil    DateTime?
+  sentAt        DateTime?
+  notes         String?
+  createdById   String?
+  createdBy     User?       @relation(fields: [createdById], references: [id])
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  items QuoteItem[]
+
+  @@unique([opportunityId, version])
+}
+
+model QuoteItem {
+  id          String  @id @default(cuid())
+  quoteId     String
+  quote       Quote   @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  description String
+  quantity    Decimal @default(1) @db.Decimal(10, 2)
+  unitPrice   Decimal @default(0) @db.Decimal(12, 2)
+  order       Int     @default(0)
+}
+
+// ───────────── Agenda operacional ─────────────
+// Vistorias, intervenções, verificações, atendimentos, reuniões e follow-ups são atividades.
+
+enum ActivityType {
+  INSPECTION
+  INTERVENTION
+  CHECK
+  SUPPORT
+  MEETING
+  CALL
+  FOLLOW_UP
+  OTHER
+}
+
+enum ActivityStatus {
+  PLANNED
+  DONE
+  CANCELLED
+}
+
+model Activity {
+  id       String         @id @default(cuid())
+  type     ActivityType
+  title    String
+  status   ActivityStatus @default(PLANNED)
+  startAt  DateTime
+  endAt    DateTime?
+  outcome  String?
+  notes    String?
+  // dados coletados na vistoria (consumo, área disponível, orientação do telhado...)
+  data     Json?
+
+  assignedToId  String?
+  assignedTo    User?        @relation("ActivityAssignee", fields: [assignedToId], references: [id])
+  accountId     String?
+  account       Account?     @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  siteId        String?
+  site          Site?        @relation(fields: [siteId], references: [id], onDelete: SetNull)
+  opportunityId String?
+  opportunity   Opportunity? @relation(fields: [opportunityId], references: [id], onDelete: SetNull)
+  ticketId      String?
+  ticket        Ticket?      @relation(fields: [ticketId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  checklists Checklist[]
+
+  @@index([startAt])
+}
+
+// ───────────── Pós-venda ─────────────
+
+enum TicketType {
+  ASSISTANCE
+  MAINTENANCE
+  WARRANTY
+  DOCUMENT_REQUEST
+  OTHER
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  WAITING
+  RESOLVED
+  CLOSED
+}
+
+model Ticket {
+  id          String       @id @default(cuid())
+  code        Int          @unique @default(autoincrement())
+  title       String
+  description String?
+  type        TicketType   @default(ASSISTANCE)
+  priority    Priority     @default(MEDIUM)
+  status      TicketStatus @default(OPEN)
+  resolution  String?
+  resolvedAt  DateTime?
+
+  accountId    String
+  account      Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  siteId       String?
+  site         Site?   @relation(fields: [siteId], references: [id], onDelete: SetNull)
+  assetId      String?
+  asset        Asset?  @relation(fields: [assetId], references: [id], onDelete: SetNull)
+  assignedToId String?
+  assignedTo   User?   @relation("TicketAssignee", fields: [assignedToId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  activities Activity[]
+  documents  Document[]
+}
+
+// ───────────── Prazos e lembretes ─────────────
+
+enum DeadlineType {
+  RENEWAL
+  CHECK
+  DOCUMENT
+  CONTRACT
+  RECALL
+  OTHER
+}
+
+model Deadline {
+  id               String       @id @default(cuid())
+  title            String
+  type             DeadlineType @default(OTHER)
+  dueDate          DateTime
+  remindDaysBefore Int          @default(7)
+  recurrenceMonths Int?
+  done             Boolean      @default(false)
+  doneAt           DateTime?
+  notified         Boolean      @default(false)
+  notes            String?
+
+  accountId    String?
+  account      Account? @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  siteId       String?
+  site         Site?    @relation(fields: [siteId], references: [id], onDelete: SetNull)
+  assetId      String?
+  asset        Asset?   @relation(fields: [assetId], references: [id], onDelete: SetNull)
+  assignedToId String?
+  assignedTo   User?    @relation("DeadlineAssignee", fields: [assignedToId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([dueDate])
+}
+
+// ───────────── Checklists ─────────────
+
+model ChecklistTemplate {
+  id        String   @id @default(cuid())
+  name      String
+  items     String[]
+  createdAt DateTime @default(now())
+}
+
+model Checklist {
+  id            String       @id @default(cuid())
+  title         String
+  activityId    String?
+  activity      Activity?    @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  opportunityId String?
+  opportunity   Opportunity? @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  createdAt     DateTime     @default(now())
+
+  items ChecklistItem[]
+}
+
+model ChecklistItem {
+  id          String    @id @default(cuid())
+  checklistId String
+  checklist   Checklist @relation(fields: [checklistId], references: [id], onDelete: Cascade)
+  label       String
+  done        Boolean   @default(false)
+  order       Int       @default(0)
+}
+
+// ───────────── Documentos, notas e comunicações ─────────────
+
+enum DocumentCategory {
+  QUOTE
+  MINUTES
+  TECH_SHEET
+  INSPECTION
+  COMMUNICATION
+  CONTRACT
+  OTHER
+}
+
+model Document {
+  id       String           @id @default(cuid())
+  name     String
+  mimeType String
+  size     Int
+  category DocumentCategory @default(OTHER)
+  // conteúdo guardado no próprio banco: dispensa serviço de armazenamento externo (hospedagem fora do escopo)
+  content  Bytes
+
+  accountId     String?
+  account       Account?     @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  siteId        String?
+  site          Site?        @relation(fields: [siteId], references: [id], onDelete: SetNull)
+  opportunityId String?
+  opportunity   Opportunity? @relation(fields: [opportunityId], references: [id], onDelete: SetNull)
+  ticketId      String?
+  ticket        Ticket?      @relation(fields: [ticketId], references: [id], onDelete: SetNull)
+  uploadedById  String?
+  uploadedBy    User?        @relation(fields: [uploadedById], references: [id])
+
+  createdAt DateTime @default(now())
+}
+
+model Note {
+  id            String       @id @default(cuid())
+  body          String
+  accountId     String?
+  account       Account?     @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  opportunityId String?
+  opportunity   Opportunity? @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  authorId      String?
+  author        User?        @relation(fields: [authorId], references: [id])
+  createdAt     DateTime     @default(now())
+}
+
+enum CommunicationType {
+  EMAIL
+  CALL
+  MEETING
+  LETTER
+  OTHER
+}
+
+enum Direction {
+  INBOUND
+  OUTBOUND
+}
+
+model Communication {
+  id        String            @id @default(cuid())
+  type      CommunicationType
+  direction Direction         @default(OUTBOUND)
+  subject   String
+  body      String?
+  toEmail   String?
+  at        DateTime          @default(now())
+
+  accountId     String?
+  account       Account?     @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  contactId     String?
+  contact       Contact?     @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  opportunityId String?
+  opportunity   Opportunity? @relation(fields: [opportunityId], references: [id], onDelete: SetNull)
+  userId        String?
+  user          User?        @relation(fields: [userId], references: [id])
+}
+
+// Modelo de e-mail com variáveis: {{cliente}}, {{contato}}, {{oportunidade}}, {{usuario}}
+model EmailTemplate {
+  id        String   @id @default(cuid())
+  name      String
+  subject   String
+  body      String
+  locale    String   @default("it")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ───────────── Notificações e auditoria ─────────────
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String?
+  link      String?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, read])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  action    String // CREATE, UPDATE, DELETE, LOGIN, EXPORT...
+  entity    String
+  entityId  String?
+  details   Json?
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+}
