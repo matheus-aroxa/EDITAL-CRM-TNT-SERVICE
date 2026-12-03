@@ -20,6 +20,10 @@ const eslintConfig = [
       "next-env.d.ts",
     ],
   },
+  {
+    // os <a> que apontam para /api/... são downloads de arquivo (CSV, documentos), não navegação entre páginas
+    rules: { "@next/next/no-html-link-for-pages": "off" },
+  },
 ];
 
 export default eslintConfig;

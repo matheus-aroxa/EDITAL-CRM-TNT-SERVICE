@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CRM Tecnico-Commerciale
 
-## Getting Started
+Piattaforma web per la gestione delle relazioni tecnico-commerciali, dei sopralluoghi e del post-vendita.
+Interfaccia in **italiano** (predefinita) e **portoghese**.
 
-First, run the development server:
+## Moduli
+
+| Fase | Modulo | Percorso |
+|---|---|---|
+| 1 | Anagrafiche (clienti, prospect, partner, contatti, siti di intervento, impianti) e Customer 360 | `/accounts` |
+| 1 | Dashboard con opportunità attive, attività pianificate, richieste, scadenze e indicatori | `/` |
+| 2 | Richieste e opportunità con responsabile e priorità | `/opportunities` |
+| 2 | Pipeline kanban (richiesta → qualificata → sopralluogo → raccolta dati → offerta → negoziazione → esito) | `/pipeline` |
+| 2 | Offerte con versioni, voci e stampa PDF | `/quotes/[id]` |
+| 3 | Agenda operativa (settimana/elenco) con dati di sopralluogo e checklist | `/agenda` |
+| 3 | Post-vendita (assistenza, manutenzione, garanzia, richieste documentali) | `/tickets` |
+| 3 | Fascicolo: cronologia unificata per cliente e opportunità | scheda cliente → Cronologia |
+| 4 | Archivio documentale (offerte, verbali, schede tecniche, documenti di sopralluogo) | `/documents` |
+| 4 | Scadenze con avviso anticipato e ricorrenza, notifiche, modelli e-mail, checklist | `/deadlines`, `/settings` |
+| 5 | Report (pipeline, conversioni, offerte, attività, tempi per fase, scadenze, post-vendita) | `/reports` |
+| 5 | Ruoli, controllo accessi, registro attività (audit), esportazione dati GDPR | `/settings`, `/audit` |
+
+## Stack
+
+- Next.js 15 (App Router, Server Actions) + TypeScript + Tailwind CSS 4
+- PostgreSQL + Prisma ORM
+- Sessione con JWT firmato in cookie httpOnly; password con bcrypt
+- Nessun servizio esterno obbligatorio (documenti salvati nel database; SMTP facoltativo)
+
+## Avvio in locale
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env        # configurare DATABASE_URL e AUTH_SECRET
+npx prisma migrate deploy   # crea le tabelle
+npm run seed                # dati demo (ATTENZIONE: cancella i dati esistenti)
+npm run dev                 # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Utenti demo: `admin@crm.local / Admin123!` (amministratore) · `commerciale@crm.local`, `tecnico@crm.local`, `direzione@crm.local` / `Demo123!`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Variabili d'ambiente
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variabile | Obbligatoria | Descrizione |
+|---|---|---|
+| `DATABASE_URL` | sì | Stringa di connessione PostgreSQL |
+| `AUTH_SECRET` | sì | Segreto casuale (min. 32 caratteri) per firmare le sessioni |
+| `SMTP_URL` | no | Es. `smtps://utente:password@smtp.provider.it:465`. Senza, le e-mail vengono solo registrate nello storico |
+| `MAIL_FROM` | no | Mittente delle e-mail |
+| `CRON_SECRET` | no | Protegge `/api/cron` (generazione giornaliera degli avvisi di scadenza) |
 
-## Learn More
+## Ruoli
 
-To learn more about Next.js, take a look at the following resources:
+| Ruolo | Permessi |
+|---|---|
+| Amministratore | Tutto, incluse impostazioni, utenti e registro attività |
+| Commerciale | Anagrafiche, opportunità, offerte, agenda, post-vendita, documenti |
+| Tecnico | Agenda, sopralluoghi, siti/impianti, post-vendita, scadenze, documenti |
+| Sola lettura | Consultazione |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Ogni operazione di scrittura è verificata lato server (`requireWrite`) e registrata nel registro attività.
