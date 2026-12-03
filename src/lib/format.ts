@@ -7,6 +7,12 @@ export function money(v: Num, locale = "it") {
   return new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" }).format(n);
 }
 
+/** Valor em euro sem centavos, para indicadores de leitura rápida */
+export function moneyShort(v: Num) {
+  if (v === null || v === undefined || v === "") return "—";
+  return new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(Number(v.toString()));
+}
+
 export function date(d?: Date | string | null) {
   if (!d) return "—";
   return new Intl.DateTimeFormat("it-IT", { day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(d));

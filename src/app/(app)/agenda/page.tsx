@@ -83,9 +83,9 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
             const items = rows.filter((a) => a.startAt.toDateString() === d.toDateString());
             const iso = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
             return (
-              <div key={d.toISOString()} className={clsx("card p-2 md:min-h-[420px]", d.toDateString() === today && "ring-2 ring-brand-500")}>
+              <div key={d.toISOString()} className={clsx("card p-2 md:min-h-[420px]", d.toDateString() === today && "border-brand-200 bg-brand-50/40")}>
                 <div className="mb-2 flex items-center justify-between px-1">
-                  <span className={clsx("text-xs font-semibold uppercase", d.getDay() === 0 || d.getDay() === 6 ? "text-slate-400" : "text-slate-600")}>{dayFmt.format(d)}</span>
+                  <span className={clsx("text-xs font-semibold capitalize", d.getDay() === 0 || d.getDay() === 6 ? "text-slate-400" : "text-slate-600")}>{dayFmt.format(d)}</span>
                   {canWrite(s.role, "activities") && <Link href={`/agenda/new?date=${iso}`} className="text-slate-400 hover:text-brand-600"><Plus size={14} /></Link>}
                 </div>
                 <div className="space-y-1.5">

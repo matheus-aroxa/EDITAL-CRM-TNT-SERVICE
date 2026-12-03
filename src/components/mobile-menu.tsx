@@ -13,15 +13,15 @@ export default function MobileMenu({ children, label }: { children: React.ReactN
 
   return (
     <>
-      <button className="rounded-md p-1.5 text-white hover:bg-white/10 lg:hidden" onClick={() => setOpen(true)} aria-label={label}>
+      <button className="rounded-lg p-1.5 text-ink hover:bg-slate-100 lg:hidden" onClick={() => setOpen(true)} aria-label={label}>
         <Menu size={22} />
       </button>
       {/* portal: a gaveta fica direto no <body>, fora do cabeçalho, para cobrir a tela inteira */}
       {open && createPortal(
         <div className="fixed inset-0 z-40 lg:hidden">
-          <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
-          <div className="brand-gradient absolute inset-y-0 left-0 flex w-64 flex-col overflow-y-auto p-3 shadow-xl">
-            <button className="mb-2 self-end rounded-md p-1.5 text-white hover:bg-white/10" onClick={() => setOpen(false)} aria-label={label}>
+          <div className="absolute inset-0 bg-ink/30" onClick={() => setOpen(false)} />
+          <div className="absolute inset-y-0 left-0 flex w-72 flex-col overflow-y-auto border-r border-line bg-white p-4 shadow-xl">
+            <button className="mb-1 self-end rounded-lg p-1.5 text-slate-500 hover:bg-slate-100" onClick={() => setOpen(false)} aria-label={label}>
               <X size={20} />
             </button>
             {children}

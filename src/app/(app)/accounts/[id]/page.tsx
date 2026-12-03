@@ -93,7 +93,7 @@ export default async function AccountPage({ params, searchParams }: { params: Pr
               </dl>
               {a.notes && <p className="mt-3 whitespace-pre-line rounded bg-slate-50 p-2 text-sm text-slate-600">{a.notes}</p>}
             </Card>
-            <Card title={t.account.contacts} actions={<Link href={`?tab=contacts`} className="text-xs link">{t.app.view}</Link>}>
+            <Card title={t.account.contacts} actions={<Link href={`?tab=contacts`} className="link-action">{t.app.view}</Link>}>
               {a.contacts.length === 0 ? <Empty>{t.app.noData}</Empty> : (
                 <ul className="space-y-2 text-sm">
                   {a.contacts.slice(0, 4).map((c) => (

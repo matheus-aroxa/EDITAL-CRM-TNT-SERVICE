@@ -8,7 +8,7 @@ import { moveStage } from "@/actions/opportunities";
 type Card = { id: string; code: number; title: string; account: string; value: number; priority: string; owner: string | null; days: number; stage: string };
 type Props = { cards: Card[]; stages: string[]; stageLabels: Record<string, string>; priorityLabels: Record<string, string>; lostPrompt: string; canEdit: boolean; locale: string };
 
-const prioColor: Record<string, string> = { LOW: "bg-slate-300", MEDIUM: "bg-sky-400", HIGH: "bg-amber-400", URGENT: "bg-red-500" };
+const prioColor: Record<string, string> = { LOW: "border-l-slate-300", MEDIUM: "border-l-sky-400", HIGH: "border-l-amber-400", URGENT: "border-l-red-500" };
 
 // Quadro kanban: arrastar um cartão muda a fase (com atualização otimista, a tela não espera o servidor)
 export default function Board({ cards, stages, stageLabels, priorityLabels, lostPrompt, canEdit, locale }: Props) {
@@ -42,10 +42,10 @@ export default function Board({ cards, stages, stageLabels, priorityLabels, lost
             key={stage}
             onDragOver={(e) => canEdit && e.preventDefault()}
             onDrop={(e) => drop(e, stage)}
-            className={clsx("flex w-64 shrink-0 flex-col rounded-lg border", stage === "WON" ? "border-emerald-200 bg-emerald-50/50" : stage === "LOST" ? "border-red-200 bg-red-50/40" : "border-slate-200 bg-slate-100/60")}
+            className={clsx("flex w-72 shrink-0 flex-col rounded-xl", stage === "WON" ? "bg-emerald-50/70" : stage === "LOST" ? "bg-red-50/60" : "bg-slate-200/40")}
           >
-            <div className="border-b border-slate-200 px-3 py-2">
-              <div className="flex items-center justify-between text-sm font-semibold text-slate-700"><span>{stageLabels[stage]}</span><span className="rounded-full bg-white px-2 text-xs text-slate-500">{col.length}</span></div>
+            <div className="px-3 pb-1 pt-3">
+              <div className="flex items-center justify-between text-sm font-bold text-ink"><span>{stageLabels[stage]}</span><span className="rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-slate-500">{col.length}</span></div>
               <div className="text-xs text-slate-500">{fmt.format(total)}</div>
             </div>
             <div className="flex min-h-40 flex-1 flex-col gap-2 p-2">
@@ -54,15 +54,12 @@ export default function Board({ cards, stages, stageLabels, priorityLabels, lost
                   key={c.id}
                   draggable={canEdit}
                   onDragStart={(e) => e.dataTransfer.setData("text/plain", c.id)}
-                  className={clsx("rounded-md border border-slate-200 bg-white p-2.5 shadow-sm", canEdit && "cursor-grab active:cursor-grabbing")}
+                  className={clsx("rounded-lg border border-l-[3px] border-line bg-white p-3 shadow-[0_1px_2px_rgba(20,22,43,0.06)]", prioColor[c.priority], canEdit && "cursor-grab active:cursor-grabbing")}
                 >
-                  <div className="flex items-start gap-2">
-                    <span className={clsx("mt-1.5 h-2 w-2 shrink-0 rounded-full", prioColor[c.priority])} title={priorityLabels[c.priority]} />
-                    <Link href={`/opportunities/${c.id}`} className="text-sm font-medium leading-snug text-slate-800 hover:text-brand-700">{c.title}</Link>
-                  </div>
-                  <div className="mt-1 truncate pl-4 text-xs text-slate-500">#{c.code} · {c.account}</div>
-                  <div className="mt-2 flex items-center justify-between pl-4 text-xs">
-                    <span className="font-semibold text-slate-700">{fmt.format(c.value)}</span>
+                  <Link href={`/opportunities/${c.id}`} className="text-sm font-semibold leading-snug text-ink hover:text-brand-700" title={priorityLabels[c.priority]}>{c.title}</Link>
+                  <div className="mt-1 truncate text-xs text-slate-500">#{c.code} · {c.account}</div>
+                  <div className="mt-2.5 flex items-center justify-between text-xs">
+                    <span className="font-bold text-ink">{fmt.format(c.value)}</span>
                     <span className={clsx("text-slate-400", c.days > 14 && !["WON", "LOST"].includes(c.stage) && "font-medium text-amber-600")}>{c.days} d{c.owner ? ` · ${c.owner.split(" ")[0]}` : ""}</span>
                   </div>
                 </div>

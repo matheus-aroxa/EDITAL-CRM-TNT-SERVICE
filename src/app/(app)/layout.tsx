@@ -5,7 +5,7 @@ import {
 } from "lucide-react";
 import NavLink from "@/components/nav-link";
 import MobileMenu from "@/components/mobile-menu";
-import { BrandLogo, TricolorWave } from "@/components/brand";
+import { BrandLockup, BrandLogo } from "@/components/brand";
 import { requireSession } from "@/lib/auth";
 import { getDict } from "@/i18n";
 import { db } from "@/lib/db";
@@ -18,48 +18,70 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   // Avisos de prazos (5.3) e de follow-up de orçamento (3.8) são gerados quando o sistema é usado (5.5)
   await Promise.all([generateDeadlineNotifications(), generateQuoteFollowUps()]);
   const unread = await db.notification.count({ where: { userId: session.userId, read: false } });
+  const initials = session.name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
 
-  const nav = [
-    { href: "/", icon: LayoutDashboard, label: t.nav.dashboard },
-    { href: "/accounts", icon: Users, label: t.nav.accounts },
-    { href: "/opportunities", icon: Inbox, label: t.nav.opportunities },
-    { href: "/pipeline", icon: KanbanSquare, label: t.nav.pipeline },
-    { href: "/agenda", icon: CalendarDays, label: t.nav.agenda },
-    { href: "/tickets", icon: Wrench, label: t.nav.tickets },
-    { href: "/deadlines", icon: AlarmClock, label: t.nav.deadlines },
-    { href: "/documents", icon: FileText, label: t.nav.documents },
-    { href: "/reports", icon: BarChart3, label: t.nav.reports },
-    { href: "/settings", icon: Settings, label: t.nav.settings },
+  // Menu agrupado por área de trabalho: ajuda a encontrar as telas pelo que se está fazendo
+  const groups = [
+    { label: null, items: [{ href: "/", icon: LayoutDashboard, label: t.nav.dashboard }] },
+    {
+      label: t.nav.groupSales,
+      items: [
+        { href: "/accounts", icon: Users, label: t.nav.accounts },
+        { href: "/opportunities", icon: Inbox, label: t.nav.opportunities },
+        { href: "/pipeline", icon: KanbanSquare, label: t.nav.pipeline },
+      ],
+    },
+    {
+      label: t.nav.groupOps,
+      items: [
+        { href: "/agenda", icon: CalendarDays, label: t.nav.agenda },
+        { href: "/tickets", icon: Wrench, label: t.nav.tickets },
+        { href: "/deadlines", icon: AlarmClock, label: t.nav.deadlines },
+      ],
+    },
+    {
+      label: t.nav.groupArchive,
+      items: [
+        { href: "/documents", icon: FileText, label: t.nav.documents },
+        { href: "/reports", icon: BarChart3, label: t.nav.reports },
+      ],
+    },
+    {
+      label: t.nav.groupSystem,
+      items: [
+        { href: "/settings", icon: Settings, label: t.nav.settings },
+        ...(session.role === "ADMIN" ? [{ href: "/audit", icon: ShieldCheck, label: t.nav.audit }] : []),
+      ],
+    },
   ];
 
   // Conteúdo do menu: o mesmo no desktop (barra fixa) e no celular (gaveta)
   const menu = (
     <>
-      <Link href="/" className="mb-1 flex flex-col items-center gap-2 px-2 pt-1">
-        <BrandLogo width={104} className="drop-shadow" />
-        <span className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-100">CRM</span>
+      <Link href="/" className="mb-6 block px-1">
+        <BrandLockup />
       </Link>
-      <TricolorWave className="mb-4 w-full opacity-90" height={12} />
-      <nav className="flex flex-1 flex-col gap-0.5">
-        {nav.map((n) => (
-          <NavLink key={n.href} href={n.href}>
-            <n.icon size={16} /> {n.label}
-          </NavLink>
+      <nav className="flex flex-1 flex-col gap-5">
+        {groups.map((g, i) => (
+          <div key={i} className="flex flex-col gap-0.5">
+            {g.label && <div className="mb-1 px-3 text-xs font-semibold text-slate-400">{g.label}</div>}
+            {g.items.map((n) => (
+              <NavLink key={n.href} href={n.href}>
+                <n.icon size={17} strokeWidth={1.8} /> {n.label}
+              </NavLink>
+            ))}
+          </div>
         ))}
-        {session.role === "ADMIN" && (
-          <NavLink href="/audit">
-            <ShieldCheck size={16} /> {t.nav.audit}
-          </NavLink>
-        )}
       </nav>
-      <div className="mt-3 border-t border-white/15 pt-3 text-xs text-brand-100">
-        <div className="mb-2 px-1">
-          <div className="font-medium text-white">{session.name}</div>
-          <div>{t.roles[session.role]}</div>
+      <div className="mt-6 flex items-center gap-3 border-t border-line px-1 pt-4">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-50 text-sm font-bold text-brand-700">{initials}</span>
+        <div className="min-w-0 flex-1 leading-tight">
+          <div className="truncate text-sm font-semibold text-ink">{session.name}</div>
+          <div className="text-xs text-slate-500">{t.roles[session.role]}</div>
         </div>
         <form action={logout}>
-          <button className="flex w-full items-center gap-2 rounded px-1 py-1 hover:bg-white/10 hover:text-white">
-            <LogOut size={14} /> {t.app.logout}
+          <button className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-ink" title={t.app.logout} aria-label={t.app.logout}>
+            <LogOut size={16} />
           </button>
         </form>
       </div>
@@ -68,24 +90,23 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="flex min-h-screen">
-      <aside className="brand-gradient no-print fixed inset-y-0 left-0 hidden w-60 flex-col overflow-y-auto p-3 lg:flex">{menu}</aside>
-      <div className="min-w-0 flex-1 lg:ml-60 print:ml-0">
-        <header className="no-print sticky top-0 z-10 flex h-12 items-center gap-3 border-b border-slate-200 bg-white px-4 max-lg:border-0 max-lg:bg-[linear-gradient(160deg,#3d16d8_0%,#1f0ca3_45%,#0b0870_100%)] lg:px-6">
-          {/* no celular o cabeçalho ganha a cor da marca e o botão do menu */}
+      <aside className="no-print fixed inset-y-0 left-0 hidden w-64 flex-col overflow-y-auto border-r border-line bg-white px-3 py-5 lg:flex">{menu}</aside>
+      <div className="min-w-0 flex-1 lg:ml-64 print:ml-0">
+        <header className="no-print sticky top-0 z-10 flex h-14 items-center gap-3 border-b border-line bg-canvas/85 px-4 backdrop-blur lg:px-8">
           <div className="flex items-center gap-2 lg:hidden">
             <MobileMenu label={t.app.menu}>{menu}</MobileMenu>
-            <BrandLogo width={44} />
+            <BrandLogo width={36} className="rounded" />
           </div>
-          <Link href="/notifications" className="relative ml-auto rounded-md p-1.5 text-slate-600 hover:bg-slate-100 max-lg:text-white max-lg:hover:bg-white/10" title={t.nav.notifications}>
-            <Bell size={18} />
+          <Link href="/notifications" className="relative ml-auto rounded-lg p-2 text-slate-500 hover:bg-white hover:text-ink" title={t.nav.notifications} aria-label={t.nav.notifications}>
+            <Bell size={19} strokeWidth={1.8} />
             {unread > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-it-red px-1 text-[10px] font-bold text-white">
+              <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-it-red px-1 text-[10px] font-bold text-white ring-2 ring-canvas">
                 {unread}
               </span>
             )}
           </Link>
         </header>
-        <main className="p-4 lg:p-6">{children}</main>
+        <main className="mx-auto max-w-[1400px] p-4 lg:px-8 lg:py-7">{children}</main>
       </div>
     </div>
   );

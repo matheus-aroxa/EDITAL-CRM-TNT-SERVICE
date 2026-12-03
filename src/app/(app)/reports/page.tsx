@@ -84,7 +84,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   return (
     <>
       <PageHeader title={t.reports.title} subtitle={`${t.reports.period}: ${from.toLocaleDateString("it-IT")} – ${to.toLocaleDateString("it-IT")}`}>
-        <form className="flex items-end gap-2">
+        <form className="flex flex-wrap items-end gap-2">
           <div><label className="label">{t.reports.from}</label><input type="date" name="from" defaultValue={toDateInput(from)} className="input" /></div>
           <div><label className="label">{t.reports.to}</label><input type="date" name="to" defaultValue={toDateInput(to)} className="input" /></div>
           <button className="btn-secondary">{t.app.filter}</button>

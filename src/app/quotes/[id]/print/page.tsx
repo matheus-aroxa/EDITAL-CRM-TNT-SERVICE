@@ -4,7 +4,7 @@ import { getDict } from "@/i18n";
 import { requireSession } from "@/lib/auth";
 import { date, money, fullName } from "@/lib/format";
 import PrintButton from "./print-button";
-import { BrandLogo, TricolorWave } from "@/components/brand";
+import { BrandLogo, TricolorRule } from "@/components/brand";
 import { COMPANY } from "@/lib/company";
 
 // Versão para impressão / "salvar como PDF" do navegador (fora do layout com menu)
@@ -22,7 +22,7 @@ export default async function QuotePrint({ params }: { params: Promise<{ id: str
       {/* Cabeçalho com a identidade da empresa (escopo 3.6) */}
       <div className="mb-2 flex items-start justify-between gap-6">
         <div className="flex items-center gap-4">
-          <BrandLogo width={96} />
+          <BrandLogo width={84} className="rounded-md" />
           <div className="text-xs leading-relaxed text-slate-600">
             <div className="text-sm font-semibold text-brand-900">{COMPANY.name}</div>
             <div>{COMPANY.address}, {COMPANY.city}</div>
@@ -31,14 +31,14 @@ export default async function QuotePrint({ params }: { params: Promise<{ id: str
           </div>
         </div>
         <div className="text-right">
-          <div className="text-2xl font-bold text-brand-700">{t.quote.heading}</div>
+          <div className="text-2xl font-extrabold tracking-tight text-brand-700">{t.quote.heading}</div>
           <div className="mt-1 text-slate-500">{q.number} · v{q.version}</div>
           <div className="text-slate-500">{date(q.createdAt)}</div>
         </div>
       </div>
-      <TricolorWave className="mb-8 w-full" height={10} />
-      <div className="mb-8 rounded-md bg-slate-50 p-4">
-        <div className="text-xs uppercase tracking-wide text-slate-500">{t.opportunity.account}</div>
+      <TricolorRule className="mb-8 mt-4" />
+      <div className="mb-8 rounded-xl border border-line p-4">
+        <div className="text-xs font-semibold text-slate-500">{t.opportunity.account}</div>
         <div className="font-semibold">{a.legalName ?? a.name}</div>
         {a.address && <div>{a.address}</div>}
         <div>{[a.postalCode, a.city, a.province && `(${a.province})`].filter(Boolean).join(" ")}</div>

@@ -1,82 +1,98 @@
 @import "tailwindcss";
 
-/* Identidade visual TNT Service: azul-violeta do selo (marinho #0b0870 → azul vivo #4717e7)
-   e a onda tricolor italiana como detalhe. Os tons "brand" são usados em botões, links e destaques. */
+/* Identidade visual TNT Service, versão moderna:
+   - índigo da família do selo, mais sóbrio, usado como acento (botões, links, item ativo)
+   - superfícies claras e neutras; a cor da marca nunca ocupa áreas grandes
+   - tricolor italiano só como pequena marca junto ao logotipo
+   - uma família tipográfica: Manrope, com números tabulares em valores e datas */
 @theme {
-  --color-brand-50: #f1effe;
-  --color-brand-100: #e2defc;
-  --color-brand-200: #c4bbf8;
-  --color-brand-500: #4a2fe0;
-  --color-brand-600: #3a1fcf;
-  --color-brand-700: #2a14a8;
-  --color-brand-800: #1a0d86;
-  --color-brand-900: #0d0a66;
+  --color-brand-50: #eeedfc;
+  --color-brand-100: #dcdaf8;
+  --color-brand-200: #bab5f1;
+  --color-brand-500: #4a3fd6;
+  --color-brand-600: #3b2fc9;
+  --color-brand-700: #3025a8;
+  --color-brand-800: #241c80;
+  --color-brand-900: #191454;
+  --color-ink: #14162b;
+  --color-canvas: #f6f7fb;
+  --color-line: #e4e6ef;
   --color-it-green: #009246;
   --color-it-red: #ce2b37;
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 body {
-  @apply bg-slate-50 text-slate-800 antialiased;
+  @apply bg-canvas text-ink antialiased;
+  font-feature-settings: "tnum" 1; /* números alinhados em tabelas, valores e datas */
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
 }
 
 /* No Tailwind v4, só utilitários podem ser reaproveitados com @apply; por isso "btn" é um @utility */
 @utility btn {
-  @apply inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors disabled:opacity-50 cursor-pointer whitespace-nowrap;
+  @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors disabled:opacity-50 cursor-pointer whitespace-nowrap;
 }
 
 @layer components {
   .btn-primary {
-    @apply btn bg-brand-600 text-white hover:bg-brand-700;
+    @apply btn bg-brand-600 text-white shadow-[0_1px_0_rgba(20,22,43,0.08)] hover:bg-brand-700;
   }
   .btn-secondary {
-    @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-100;
+    @apply btn border border-line bg-white text-ink hover:border-slate-300 hover:bg-slate-50;
   }
   .btn-danger {
-    @apply btn border border-red-200 bg-white text-red-600 hover:bg-red-50;
+    @apply btn border border-line bg-white text-it-red hover:border-red-200 hover:bg-red-50;
   }
   .btn-ghost {
-    @apply btn text-slate-600 hover:bg-slate-100;
+    @apply btn px-2 text-slate-500 hover:bg-slate-100 hover:text-ink;
   }
   .input {
-    @apply w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100;
+    @apply w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-slate-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-100;
   }
   .label {
-    @apply mb-1 block text-xs font-medium text-slate-600;
+    @apply mb-1.5 block text-[13px] font-semibold text-slate-600;
   }
   .card {
-    @apply rounded-lg border border-slate-200 bg-white shadow-sm;
+    @apply rounded-xl border border-line bg-white;
   }
   .card-header {
-    @apply flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-3;
+    @apply flex items-center justify-between gap-2 px-5 pt-4 pb-2;
   }
   .card-title {
-    @apply text-sm font-semibold text-slate-800;
+    @apply text-[15px] font-bold text-ink;
   }
   .table {
     @apply w-full text-left text-sm;
   }
   .table th {
-    @apply border-b border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-slate-500;
+    @apply border-b border-line px-4 py-2.5 text-[13px] font-semibold whitespace-nowrap text-slate-500;
   }
   .table td {
-    @apply border-b border-slate-100 px-3 py-2 align-top;
+    @apply border-b border-line/70 px-4 py-3 align-top;
   }
-  .table tr:hover td {
-    @apply bg-slate-50/60;
+  .table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+  .table tbody tr:hover td {
+    @apply bg-canvas/70;
   }
   .badge {
-    @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium;
-  }
-  /* fundo do menu e do login: o mesmo gradiente do selo */
-  .brand-gradient {
-    background: linear-gradient(160deg, #3d16d8 0%, #1f0ca3 45%, #0b0870 100%);
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap;
   }
   .page-title {
-    @apply text-xl font-semibold text-slate-900;
+    @apply text-2xl font-bold tracking-tight text-ink;
   }
+  /* nome de um item (cliente, pedido, chamado...): cor do texto, azul só ao passar o mouse */
   .link {
-    @apply text-brand-600 hover:underline;
+    @apply font-semibold text-ink decoration-brand-200 underline-offset-4 hover:text-brand-700 hover:underline;
+  }
+  /* ação ou navegação secundária ("Apri", "Agenda"): azul da marca */
+  .link-action {
+    @apply text-[13px] font-semibold text-brand-600 hover:text-brand-800;
   }
 }
 
@@ -86,5 +102,11 @@ body {
   }
   body {
     background: white;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
   }
 }

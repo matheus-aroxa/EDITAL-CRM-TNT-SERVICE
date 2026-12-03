@@ -12,7 +12,8 @@ const at = (days: number, hour = 9) => {
 };
 
 async function main() {
-  // limpeza em ordem de dependência
+  // limpeza completa, zerando a numeração dos pedidos e chamados (#1, #2...)
+  await db.$executeRawUnsafe(`TRUNCATE "AuditLog","Notification","ChecklistItem","Checklist","ChecklistTemplate","EmailTemplate","Communication","Note","Document","Deadline","Activity","Ticket","QuoteItem","Quote","StageHistory","Opportunity","Asset","Site","Contact","Account","Lookup","User" RESTART IDENTITY CASCADE`);
   await db.$transaction([
     db.auditLog.deleteMany(), db.notification.deleteMany(), db.checklistItem.deleteMany(), db.checklist.deleteMany(),
     db.checklistTemplate.deleteMany(), db.emailTemplate.deleteMany(), db.communication.deleteMany(), db.note.deleteMany(),

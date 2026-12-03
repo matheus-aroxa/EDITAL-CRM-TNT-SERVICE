@@ -1,17 +1,43 @@
-// Elementos de identidade visual TNT Service, reutilizados no menu, no login e no PDF do orçamento
+// Elementos de identidade visual TNT Service (menu, login e PDF do orçamento)
 import Image from "next/image";
 
-export function BrandLogo({ width = 92, className }: { width?: number; className?: string }) {
+export function BrandLogo({ width = 40, className }: { width?: number; className?: string }) {
   return <Image src="/brand/tnt-logo.png" alt="TNT Service" width={width} height={Math.round(width * 0.745)} className={className} priority />;
 }
 
-/** Onda tricolor (vermelho, branco, verde), o mesmo motivo do topo do selo */
-export function TricolorWave({ className, height = 14 }: { className?: string; height?: number }) {
+/** Marca tricolor discreta: o único eco da onda do selo, usado ao lado do nome */
+export function TricolorMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 240 24" preserveAspectRatio="none" className={className} style={{ height }} aria-hidden="true">
-      <path d="M0 9 C60 0 120 16 240 4" fill="none" stroke="#ce2b37" strokeWidth="4" />
-      <path d="M0 14 C60 5 120 21 240 9" fill="none" stroke="#ffffff" strokeWidth="4" />
-      <path d="M0 19 C60 10 120 26 240 14" fill="none" stroke="#009246" strokeWidth="4" />
-    </svg>
+    <span className={`inline-flex gap-0.5 ${className ?? ""}`} aria-hidden="true">
+      <span className="h-[3px] w-3 rounded-full bg-it-green" />
+      <span className="h-[3px] w-3 rounded-full bg-slate-200" />
+      <span className="h-[3px] w-3 rounded-full bg-it-red" />
+    </span>
+  );
+}
+
+/** Logotipo + nome do produto, usado no topo do menu */
+export function BrandLockup() {
+  return (
+    <div className="flex items-center gap-3">
+      <BrandLogo width={44} className="rounded-md" />
+      <div className="leading-tight">
+        <div className="text-[15px] font-extrabold tracking-tight text-ink">TNT Service</div>
+        <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
+          CRM <TricolorMark />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Filete tricolor fino (cabeçalho do PDF do orçamento) */
+export function TricolorRule({ className }: { className?: string }) {
+  return (
+    <div className={`flex h-[3px] w-full overflow-hidden rounded-full ${className ?? ""}`} aria-hidden="true">
+      <span className="flex-1 bg-it-green" />
+      <span className="flex-1 bg-slate-200" />
+      <span className="flex-1 bg-it-red" />
+    </div>
   );
 }

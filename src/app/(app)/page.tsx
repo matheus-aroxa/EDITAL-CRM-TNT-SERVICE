@@ -2,8 +2,8 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { getDict } from "@/i18n";
 import { requireSession } from "@/lib/auth";
-import { money, dateTime, date } from "@/lib/format";
-import { PageHeader, Card, Stat, Badge, Empty, stageTone, priorityTone, ticketTone } from "@/components/ui";
+import { money, moneyShort, dateTime, date } from "@/lib/format";
+import { PageHeader, Card, StatStrip, Badge, Empty, stageTone, priorityTone, ticketTone } from "@/components/ui";
 
 const OPEN_STAGES = ["NEW", "QUALIFIED", "INSPECTION", "DATA_COLLECTION", "PROPOSAL", "NEGOTIATION"] as const;
 
@@ -39,22 +39,26 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         </div>
       </PageHeader>
 
-      <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
-        <Stat label={t.dashboard.activeOpps} value={openOpps._count} />
-        <Stat label={t.dashboard.pipelineValue} value={money(openOpps._sum.estimatedValue ?? 0, locale)} />
-        <Stat label={t.dashboard.plannedActivities} value={planned} />
-        <Stat label={t.dashboard.openTickets} value={openTickets} />
-        <Stat label={t.dashboard.overdueDeadlines} value={overdue} tone={overdue ? "red" : "default"} />
+      <div className="mb-6">
+        <StatStrip
+          items={[
+            { label: t.dashboard.activeOpps, value: openOpps._count, href: "/opportunities?stage=open" },
+            { label: t.dashboard.pipelineValue, value: moneyShort(openOpps._sum.estimatedValue ?? 0), href: "/pipeline" },
+            { label: t.dashboard.plannedActivities, value: planned, href: "/agenda" },
+            { label: t.dashboard.openTickets, value: openTickets, href: "/tickets" },
+            { label: t.dashboard.overdueDeadlines, value: overdue, href: "/deadlines?show=overdue", tone: overdue ? "red" : "default" },
+          ]}
+        />
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <Card title={t.dashboard.myAgenda} actions={<Link href="/agenda" className="text-xs link">{t.nav.agenda}</Link>}>
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+        <Card title={t.dashboard.myAgenda} actions={<Link href="/agenda" className="link-action">{t.nav.agenda}</Link>}>
           {upcoming.length === 0 ? <Empty>{t.app.noData}</Empty> : (
             <ul className="space-y-2.5 text-sm">
               {upcoming.map((a) => (
                 <li key={a.id} className="flex gap-3">
                   <div className="w-14 shrink-0 text-center">
-                    <div className="text-xs uppercase text-slate-400">{new Intl.DateTimeFormat("it-IT", { weekday: "short" }).format(a.startAt)}</div>
+                    <div className="text-xs capitalize text-slate-400">{new Intl.DateTimeFormat("it-IT", { weekday: "short" }).format(a.startAt)}</div>
                     <div className="font-semibold">{date(a.startAt).slice(0, 5)}</div>
                   </div>
                   <div className="min-w-0">
@@ -67,7 +71,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           )}
         </Card>
 
-        <Card title={t.deadline.title} actions={<Link href="/deadlines" className="text-xs link">{t.app.view}</Link>}>
+        <Card title={t.deadline.title} actions={<Link href="/deadlines" className="link-action">{t.app.view}</Link>}>
           {deadlines30.length === 0 ? <Empty>{t.app.noData}</Empty> : (
             <ul className="space-y-2 text-sm">
               {deadlines30.map((d) => (
@@ -83,7 +87,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           )}
         </Card>
 
-        <Card title={t.dashboard.openTickets} actions={<Link href="/tickets" className="text-xs link">{t.app.view}</Link>}>
+        <Card title={t.dashboard.openTickets} actions={<Link href="/tickets" className="link-action">{t.app.view}</Link>}>
           {tickets.length === 0 ? <Empty>{t.app.noData}</Empty> : (
             <ul className="space-y-2 text-sm">
               {tickets.map((k) => (
@@ -101,8 +105,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
               <tbody>
                 {recentOpps.map((o) => (
                   <tr key={o.id}>
-                    <td><Link href={`/opportunities/${o.id}`} className="link">#{o.code} {o.title}</Link><div className="text-xs text-slate-400">{o.account.name}</div></td>
-                    <td><Badge tone={stageTone[o.stage]}>{t.stage[o.stage]}</Badge></td>
+                    <td><Link href={`/opportunities/${o.id}`} className="link">#{o.code} {o.title}</Link><div className="text-xs text-slate-400">{o.account.name}</div><div className="mt-1.5 sm:hidden"><Badge tone={stageTone[o.stage]}>{t.stage[o.stage]}</Badge></div></td>
+                    <td className="hidden sm:table-cell"><Badge tone={stageTone[o.stage]}>{t.stage[o.stage]}</Badge></td>
                     <td className="hidden sm:table-cell"><Badge tone={priorityTone[o.priority]}>{t.priority[o.priority]}</Badge></td>
                     <td className="whitespace-nowrap text-right">{money(o.estimatedValue, locale)}</td>
                   </tr>
