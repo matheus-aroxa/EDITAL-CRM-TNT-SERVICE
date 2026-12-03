@@ -1,17 +1,23 @@
 import { getDict } from "@/i18n";
+import { BrandLogo, TricolorWave } from "@/components/brand";
 import LoginForm from "./form";
 
 export default async function LoginPage() {
   const { t } = await getDict();
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-brand-900 to-brand-600 p-4">
-      <div className="card w-full max-w-sm p-6">
-        <div className="mb-6 text-center">
-          <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-brand-600 text-lg font-bold text-white">C</div>
-          <h1 className="text-lg font-semibold">{t.app.name}</h1>
-          <p className="text-sm text-slate-500">{t.login.title}</p>
+    <div className="brand-gradient flex min-h-screen items-center justify-center p-4">
+      <div className="card w-full max-w-sm overflow-hidden">
+        <div className="brand-gradient flex flex-col items-center px-6 pb-4 pt-6">
+          <BrandLogo width={132} className="drop-shadow-lg" />
+          <TricolorWave className="mt-4 w-full" height={12} />
         </div>
-        <LoginForm t={t.login} />
+        <div className="p-6">
+          <div className="mb-5 text-center">
+            <h1 className="text-lg font-semibold text-brand-900">{t.app.name}</h1>
+            <p className="text-sm text-slate-500">{t.login.title}</p>
+          </div>
+          <LoginForm t={t.login} />
+        </div>
       </div>
     </div>
   );

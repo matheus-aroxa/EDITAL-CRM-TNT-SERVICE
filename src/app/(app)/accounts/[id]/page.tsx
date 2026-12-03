@@ -132,7 +132,7 @@ export default async function AccountPage({ params, searchParams }: { params: Pr
               <Stat label={t.account.sites} value={a.sites.length} hint={`${a.assets.length} ${t.account.assets.toLowerCase()}`} />
             </div>
 
-            <Card title={t.nav.opportunities} bodyClass="p-0">
+            <Card title={t.nav.opportunities} bodyClass="p-0 overflow-x-auto">
               {a.opportunities.length === 0 ? <Empty>{t.app.noData}</Empty> : (
                 <table className="table">
                   <thead><tr><th>{t.opportunity.name}</th><th>{t.opportunity.stage}</th><th>{t.opportunity.priority}</th><th className="text-right">{t.opportunity.estimatedValue}</th><th>{t.opportunity.owner}</th></tr></thead>
@@ -201,7 +201,7 @@ export default async function AccountPage({ params, searchParams }: { params: Pr
             </Collapsible>
           )}
           {a.contacts.length === 0 ? <Empty>{t.app.noData}</Empty> : (
-            <table className="table">
+            <div className="overflow-x-auto"><table className="table">
               <thead><tr><th>{t.contact.firstName}</th><th>{t.contact.jobTitle}</th><th>{t.account.email}</th><th>{t.account.phone}</th><th /></tr></thead>
               <tbody>
                 {a.contacts.map((c) => (
@@ -213,7 +213,7 @@ export default async function AccountPage({ params, searchParams }: { params: Pr
                     <td className="w-40">
                       {canWrite(s.role, "contacts") && (
                         <div className="flex justify-end gap-1">
-                          <Collapsible label={<Pencil size={14} />} buttonClass="btn-ghost" className="[&[open]]:absolute [&[open]]:right-10 [&[open]]:z-20 [&[open]]:w-[640px] [&[open]>div]:bg-white [&[open]>div]:shadow-lg">
+                          <Collapsible label={<Pencil size={14} />} buttonClass="btn-ghost" className="lg:[&[open]]:absolute lg:[&[open]]:right-10 lg:[&[open]]:z-20 lg:[&[open]]:w-[640px] [&[open]>div]:bg-white [&[open]>div]:shadow-lg">
                             <ContactForm action={saveContact.bind(null, a.id, c.id)} t={t} c={c} />
                           </Collapsible>
                           <form action={deleteContact.bind(null, a.id, c.id)}><ConfirmButton message={t.app.confirmDelete} className="btn-ghost text-red-600"><Trash2 size={14} /></ConfirmButton></form>
@@ -223,7 +223,7 @@ export default async function AccountPage({ params, searchParams }: { params: Pr
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           )}
         </Card>
       )}
@@ -290,7 +290,7 @@ export default async function AccountPage({ params, searchParams }: { params: Pr
                       <td className="w-24">
                         {canWrite(s.role, "assets") && (
                           <div className="flex justify-end gap-1">
-                            <Collapsible label={<Pencil size={14} />} buttonClass="btn-ghost" className="[&[open]]:absolute [&[open]]:right-10 [&[open]]:z-20 [&[open]]:w-[640px] [&[open]>div]:bg-white [&[open]>div]:shadow-lg">
+                            <Collapsible label={<Pencil size={14} />} buttonClass="btn-ghost" className="lg:[&[open]]:absolute lg:[&[open]]:right-10 lg:[&[open]]:z-20 lg:[&[open]]:w-[640px] [&[open]>div]:bg-white [&[open]>div]:shadow-lg">
                               <AssetForm action={saveAsset.bind(null, a.id, x.id)} t={t} sites={a.sites} asset={x} />
                             </Collapsible>
                             <form action={deleteAsset.bind(null, a.id, x.id)}><ConfirmButton message={t.app.confirmDelete} className="btn-ghost text-red-600"><Trash2 size={14} /></ConfirmButton></form>

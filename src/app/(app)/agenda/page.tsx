@@ -46,7 +46,7 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
     userOptions(),
   ]);
   const days = Array.from({ length: 7 }, (_, i) => new Date(start.getTime() + i * 86400000));
-  const dayFmt = new Intl.DateTimeFormat(locale === "pt" ? "pt-BR" : "it-IT", { weekday: "short", day: "2-digit", month: "2-digit" });
+  const dayFmt = new Intl.DateTimeFormat("it-IT", { weekday: "short", day: "2-digit", month: "2-digit" });
   const today = new Date().toDateString();
   const keep = (extra: Record<string, string | number>) => "?" + new URLSearchParams({ ...(Object.fromEntries(Object.entries(sp).filter(([, v]) => v)) as Record<string, string>), ...Object.fromEntries(Object.entries(extra).map(([k, v]) => [k, String(v)])) }).toString();
 
@@ -78,12 +78,12 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
       </form>
 
       {view === "week" ? (
-        <div className="grid grid-cols-7 gap-2">
+        <div className="grid grid-cols-1 gap-2 md:grid-cols-7">
           {days.map((d) => {
             const items = rows.filter((a) => a.startAt.toDateString() === d.toDateString());
             const iso = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
             return (
-              <div key={d.toISOString()} className={clsx("card min-h-[420px] p-2", d.toDateString() === today && "ring-2 ring-brand-500")}>
+              <div key={d.toISOString()} className={clsx("card p-2 md:min-h-[420px]", d.toDateString() === today && "ring-2 ring-brand-500")}>
                 <div className="mb-2 flex items-center justify-between px-1">
                   <span className={clsx("text-xs font-semibold uppercase", d.getDay() === 0 || d.getDay() === 6 ? "text-slate-400" : "text-slate-600")}>{dayFmt.format(d)}</span>
                   {canWrite(s.role, "activities") && <Link href={`/agenda/new?date=${iso}`} className="text-slate-400 hover:text-brand-600"><Plus size={14} /></Link>}

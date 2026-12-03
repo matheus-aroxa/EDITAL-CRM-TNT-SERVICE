@@ -4,7 +4,6 @@ import { getDict } from "@/i18n";
 import { requireSession } from "@/lib/auth";
 import { money, toDateInput } from "@/lib/format";
 import { OPEN_STAGES, STAGES, ACTIVITY_TYPES, TICKET_STATUSES, TICKET_TYPES, QUOTE_STATUSES } from "@/lib/constants";
-import { lookupLabel } from "@/lib/lookups";
 import { PageHeader, Card, Stat } from "@/components/ui";
 
 function Bars({ rows, format }: { rows: { label: string; value: number; extra?: string }[]; format?: (n: number) => string }) {
@@ -24,7 +23,7 @@ function Bars({ rows, format }: { rows: { label: string; value: number; extra?: 
 const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 const fmtDays = (n: number | null) => (n === null ? "—" : n.toFixed(1));
 
-// Relatórios (Fase 5): funil, conversões, orçamentos, atividades abertas, tempos de atendimento, prazos e pós-venda
+// Relatórios (escopo 7.2): funil, conversões, orçamentos, atividades abertas, tempos de atendimento, prazos e pós-venda
 export default async function ReportsPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string }> }) {
   const sp = await searchParams;
   await requireSession();
@@ -36,7 +35,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
 
   const [openByStage, createdOpps, closedOpps, quotes, openActivities, overdueActivities, history, deadlinesOpen, deadlinesOverdue, deadlinesDone, ticketsPeriod, ticketsOpen, users] = await Promise.all([
     db.opportunity.groupBy({ by: ["stage"], where: { stage: { in: [...OPEN_STAGES] } }, _count: true, _sum: { estimatedValue: true } }),
-    db.opportunity.findMany({ where: { createdAt: inPeriod }, select: { id: true, createdAt: true, categoryId: true, category: true, account: { select: { channel: true } } } }),
+    db.opportunity.findMany({ where: { createdAt: inPeriod }, select: { id: true, createdAt: true } }),
     db.opportunity.findMany({ where: { closedAt: inPeriod, stage: { in: ["WON", "LOST"] } }, select: { stage: true, estimatedValue: true, createdAt: true, closedAt: true, lostReason: true } }),
     db.quote.findMany({ where: { createdAt: inPeriod }, select: { status: true, total: true, version: true } }),
     db.activity.groupBy({ by: ["type"], where: { status: "PLANNED" }, _count: true }),
@@ -70,7 +69,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   const cur = new Date(from.getFullYear(), from.getMonth(), 1);
   while (cur <= to) {
     const key = `${cur.getFullYear()}-${cur.getMonth()}`;
-    months.push({ key, label: new Intl.DateTimeFormat(locale === "pt" ? "pt-BR" : "it-IT", { month: "short", year: "2-digit" }).format(cur), created: 0, won: 0 });
+    months.push({ key, label: new Intl.DateTimeFormat("it-IT", { month: "short", year: "2-digit" }).format(cur), created: 0, won: 0 });
     cur.setMonth(cur.getMonth() + 1);
   }
   for (const o of createdOpps) { const m = months.find((x) => x.key === `${o.createdAt.getFullYear()}-${o.createdAt.getMonth()}`); if (m) m.created++; }
@@ -78,8 +77,6 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   const maxMonth = Math.max(1, ...months.map((m) => m.created));
 
   const count = <T,>(xs: T[], key: (x: T) => string | null | undefined) => xs.reduce<Record<string, number>>((acc, x) => { const k = key(x) ?? "—"; acc[k] = (acc[k] ?? 0) + 1; return acc; }, {});
-  const byCategory = count(createdOpps, (o) => lookupLabel(o.category, locale));
-  const byChannel = count(createdOpps, (o) => lookupLabel(o.account.channel, locale));
   const quotesByStatus = QUOTE_STATUSES.map((s) => ({ label: t.quoteStatus[s], value: quotes.filter((q) => q.status === s).length }));
   const quotesValue = quotes.filter((q) => q.status !== "SUPERSEDED").reduce((s, q) => s + Number(q.total), 0);
   const resolution = avg(ticketsPeriod.filter((k) => k.resolvedAt).map((k) => (k.resolvedAt!.getTime() - k.createdAt.getTime()) / 86400000));
@@ -127,8 +124,6 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
           </div>
         </Card>
 
-        <Card title={`${t.nav.opportunities} · ${t.opportunity.category}`}><Bars rows={Object.entries(byCategory).map(([label, value]) => ({ label, value }))} /></Card>
-        <Card title={`${t.nav.opportunities} · ${t.account.channel}`}><Bars rows={Object.entries(byChannel).map(([label, value]) => ({ label, value }))} /></Card>
         <Card title={t.reports.quotesIssued}><Bars rows={quotesByStatus} /></Card>
 
         <Card title={t.reports.handlingTimes}>

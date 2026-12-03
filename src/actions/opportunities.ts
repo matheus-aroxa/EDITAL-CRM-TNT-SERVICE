@@ -59,6 +59,9 @@ export async function moveStage(id: string, stage: OpportunityStage, lostReason?
   const s = await requireWrite("opportunities");
   const o = await db.opportunity.findUniqueOrThrow({ where: { id }, include: { account: true, activities: { where: { type: "INSPECTION" } } } });
   if (o.stage === stage) return;
+  // escopo 3.5: perda exige motivo (verificado aqui, não só na tela)
+  const reason = lostReason?.trim() || null;
+  if (stage === "LOST" && !reason) throw new Error("Indicare il motivo della perdita");
   const closed = stage === "WON" || stage === "LOST";
 
   await db.$transaction(async (tx) => {
@@ -68,7 +71,7 @@ export async function moveStage(id: string, stage: OpportunityStage, lostReason?
         stage,
         stageChangedAt: new Date(),
         closedAt: closed ? new Date() : null,
-        lostReason: stage === "LOST" ? lostReason ?? o.lostReason : null,
+        lostReason: stage === "LOST" ? reason : null,
         probability: stage === "WON" ? 100 : stage === "LOST" ? 0 : o.probability,
       },
     });

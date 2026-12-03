@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { getLocale } from "@/i18n";
 
 export const metadata: Metadata = {
-  title: "CRM",
-  description: "CRM tecnico-commerciale",
+  title: "CRM · TNT Service",
+  description: "CRM tecnico-commerciale TNT Service",
+  icons: { icon: "/brand/tnt-logo.png" },
 };
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const locale = await getLocale();
+// Sistema somente em italiano (escopo 2.6)
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang={locale}>
+    <html lang="it">
       <body>{children}</body>
     </html>
   );

@@ -4,14 +4,14 @@ import type { Locale } from "@/i18n";
 
 export type Option = { value: string; label: string };
 
-export async function lookupOptions(kind: LookupKind, locale: Locale): Promise<Option[]> {
+export async function lookupOptions(kind: LookupKind, _locale?: Locale): Promise<Option[]> {
   const rows = await db.lookup.findMany({ where: { kind, active: true }, orderBy: { order: "asc" } });
-  return rows.map((r) => ({ value: r.id, label: locale === "pt" ? r.labelPt : r.labelIt }));
+  return rows.map((r) => ({ value: r.id, label: r.label }));
 }
 
-export function lookupLabel(l: { labelIt: string; labelPt: string } | null | undefined, locale: Locale) {
-  if (!l) return null;
-  return locale === "pt" ? l.labelPt : l.labelIt;
+// `locale` é mantido na assinatura por compatibilidade das telas; o sistema é só em italiano
+export function lookupLabel(l: { label: string } | null | undefined, _locale?: Locale) {
+  return l?.label ?? null;
 }
 
 export async function userOptions(): Promise<Option[]> {

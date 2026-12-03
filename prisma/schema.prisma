@@ -1,5 +1,5 @@
 // Modelo de dados do CRM
-// Convenção: nomes em inglês no código; textos da interface ficam nos dicionários de idioma (src/i18n).
+// Convenção: nomes em inglês no código; textos da interface (somente italiano) ficam em src/i18n/it.ts.
 
 generator client {
   provider = "prisma-client-js"
@@ -26,7 +26,6 @@ model User {
   passwordHash String
   role         Role     @default(SALES)
   active       Boolean  @default(true)
-  locale       String   @default("it")
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
@@ -44,7 +43,7 @@ model User {
 }
 
 // ───────────── Classificações configuráveis ─────────────
-// Setor, necessidade, canal de aquisição e categoria de pedido são listas editáveis pelo administrador.
+// Setor, necessidade, canal de aquisição, categoria de pedido e tipo de local são listas editáveis pelo administrador.
 
 enum LookupKind {
   SECTOR
@@ -57,8 +56,7 @@ enum LookupKind {
 model Lookup {
   id      String     @id @default(cuid())
   kind    LookupKind
-  labelIt String
-  labelPt String
+  label   String
   order   Int        @default(0)
   active  Boolean    @default(true)
 
@@ -280,6 +278,8 @@ model Quote {
   total         Decimal     @default(0) @db.Decimal(12, 2)
   validUntil    DateTime?
   sentAt        DateTime?
+  // quando o lembrete de follow-up (orçamento enviado sem resposta) foi gerado; evita avisos repetidos
+  followUpNotifiedAt DateTime?
   notes         String?
   createdById   String?
   createdBy     User?       @relation(fields: [createdById], references: [id])
@@ -483,7 +483,7 @@ model Document {
   mimeType String
   size     Int
   category DocumentCategory @default(OTHER)
-  // conteúdo guardado no próprio banco: dispensa serviço de armazenamento externo (hospedagem fora do escopo)
+  // conteúdo guardado no próprio banco, até 5 MB (escopo 4.9): dispensa serviço de armazenamento externo
   content  Bytes
 
   accountId     String?
@@ -544,13 +544,12 @@ model Communication {
   user          User?        @relation(fields: [userId], references: [id])
 }
 
-// Modelo de e-mail com variáveis: {{cliente}}, {{contato}}, {{oportunidade}}, {{usuario}}
+// Modelo de e-mail com variáveis: {{cliente}}, {{contatto}}, {{opportunita}}, {{utente}}
 model EmailTemplate {
   id        String   @id @default(cuid())
   name      String
   subject   String
   body      String
-  locale    String   @default("it")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }

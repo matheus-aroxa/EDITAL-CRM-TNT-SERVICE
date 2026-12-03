@@ -7,7 +7,7 @@ import { PageHeader, Card, Stat, Badge, Empty, stageTone, priorityTone, ticketTo
 
 const OPEN_STAGES = ["NEW", "QUALIFIED", "INSPECTION", "DATA_COLLECTION", "PROPOSAL", "NEGOTIATION"] as const;
 
-// Painel inicial (Fase 1): oportunidades ativas, atividades planejadas, pedidos em andamento, prazos e indicadores
+// Painel inicial (escopo 7.1): indicadores, próximas atividades, prazos em 30 dias, oportunidades recentes e chamados abertos
 export default async function Dashboard({ searchParams }: { searchParams: Promise<{ mine?: string }> }) {
   const s = await requireSession();
   const mine = (await searchParams).mine === "1";
@@ -18,11 +18,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const ownerFilter = mine ? { ownerId: s.userId } : {};
   const assigneeFilter = mine ? { assignedToId: s.userId } : {};
 
-  const [openOpps, byStage, won, lost, planned, upcoming, openTickets, deadlines30, overdue, recentOpps, tickets] = await Promise.all([
+  const [openOpps, planned, upcoming, openTickets, deadlines30, overdue, recentOpps, tickets] = await Promise.all([
     db.opportunity.aggregate({ where: { stage: { in: [...OPEN_STAGES] }, ...ownerFilter }, _count: true, _sum: { estimatedValue: true } }),
-    db.opportunity.groupBy({ by: ["stage"], where: { stage: { in: [...OPEN_STAGES] }, ...ownerFilter }, _count: true, _sum: { estimatedValue: true } }),
-    db.opportunity.count({ where: { stage: "WON", ...ownerFilter } }),
-    db.opportunity.count({ where: { stage: "LOST", ...ownerFilter } }),
     db.activity.count({ where: { status: "PLANNED", startAt: { gte: now, lte: in7 }, ...assigneeFilter } }),
     db.activity.findMany({ where: { status: "PLANNED", startAt: { gte: new Date(now.getTime() - 86400000) }, ...assigneeFilter }, orderBy: { startAt: "asc" }, take: 7, include: { account: { select: { name: true } }, assignedTo: { select: { name: true } } } }),
     db.ticket.count({ where: { status: { in: ["OPEN", "IN_PROGRESS", "WAITING"] }, ...assigneeFilter } }),
@@ -32,8 +29,6 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     db.ticket.findMany({ where: { status: { in: ["OPEN", "IN_PROGRESS", "WAITING"] }, ...assigneeFilter }, orderBy: [{ priority: "desc" }, { createdAt: "asc" }], take: 5, include: { account: { select: { name: true } } } }),
   ]);
 
-  const conv = won + lost > 0 ? Math.round((won / (won + lost)) * 100) : null;
-  const maxStage = Math.max(1, ...byStage.map((b) => b._count));
 
   return (
     <>
@@ -44,38 +39,22 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         </div>
       </PageHeader>
 
-      <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+      <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
         <Stat label={t.dashboard.activeOpps} value={openOpps._count} />
         <Stat label={t.dashboard.pipelineValue} value={money(openOpps._sum.estimatedValue ?? 0, locale)} />
-        <Stat label={t.dashboard.conversionRate} value={conv === null ? "—" : `${conv}%`} hint={`${won} ${t.reports.won.toLowerCase()} / ${lost} ${t.reports.lost.toLowerCase()}`} />
         <Stat label={t.dashboard.plannedActivities} value={planned} />
         <Stat label={t.dashboard.openTickets} value={openTickets} />
         <Stat label={t.dashboard.overdueDeadlines} value={overdue} tone={overdue ? "red" : "default"} />
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <Card title={t.reports.pipelineByStage} actions={<Link href="/pipeline" className="text-xs link">{t.nav.pipeline}</Link>}>
-          <ul className="space-y-2.5">
-            {OPEN_STAGES.map((st) => {
-              const b = byStage.find((x) => x.stage === st);
-              const n = b?._count ?? 0;
-              return (
-                <li key={st} className="text-sm">
-                  <div className="mb-1 flex justify-between"><span>{t.stage[st]}</span><span className="text-slate-500">{n} · {money(b?._sum.estimatedValue ?? 0, locale)}</span></div>
-                  <div className="h-2 rounded-full bg-slate-100"><div className="h-2 rounded-full bg-brand-500" style={{ width: `${(n / maxStage) * 100}%` }} /></div>
-                </li>
-              );
-            })}
-          </ul>
-        </Card>
-
         <Card title={t.dashboard.myAgenda} actions={<Link href="/agenda" className="text-xs link">{t.nav.agenda}</Link>}>
           {upcoming.length === 0 ? <Empty>{t.app.noData}</Empty> : (
             <ul className="space-y-2.5 text-sm">
               {upcoming.map((a) => (
                 <li key={a.id} className="flex gap-3">
                   <div className="w-14 shrink-0 text-center">
-                    <div className="text-xs uppercase text-slate-400">{new Intl.DateTimeFormat(locale === "pt" ? "pt-BR" : "it-IT", { weekday: "short" }).format(a.startAt)}</div>
+                    <div className="text-xs uppercase text-slate-400">{new Intl.DateTimeFormat("it-IT", { weekday: "short" }).format(a.startAt)}</div>
                     <div className="font-semibold">{date(a.startAt).slice(0, 5)}</div>
                   </div>
                   <div className="min-w-0">
@@ -104,23 +83,6 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           )}
         </Card>
 
-        <Card title={t.dashboard.recentOpps} className="lg:col-span-2" bodyClass="p-0">
-          {recentOpps.length === 0 ? <Empty>{t.app.noData}</Empty> : (
-            <table className="table">
-              <tbody>
-                {recentOpps.map((o) => (
-                  <tr key={o.id}>
-                    <td><Link href={`/opportunities/${o.id}`} className="link">#{o.code} {o.title}</Link><div className="text-xs text-slate-400">{o.account.name}</div></td>
-                    <td><Badge tone={stageTone[o.stage]}>{t.stage[o.stage]}</Badge></td>
-                    <td><Badge tone={priorityTone[o.priority]}>{t.priority[o.priority]}</Badge></td>
-                    <td className="text-right">{money(o.estimatedValue, locale)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </Card>
-
         <Card title={t.dashboard.openTickets} actions={<Link href="/tickets" className="text-xs link">{t.app.view}</Link>}>
           {tickets.length === 0 ? <Empty>{t.app.noData}</Empty> : (
             <ul className="space-y-2 text-sm">
@@ -133,6 +95,23 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             </ul>
           )}
         </Card>
+        <Card title={t.dashboard.recentOpps} className="lg:col-span-3" bodyClass="p-0 overflow-x-auto">
+          {recentOpps.length === 0 ? <Empty>{t.app.noData}</Empty> : (
+            <table className="table">
+              <tbody>
+                {recentOpps.map((o) => (
+                  <tr key={o.id}>
+                    <td><Link href={`/opportunities/${o.id}`} className="link">#{o.code} {o.title}</Link><div className="text-xs text-slate-400">{o.account.name}</div></td>
+                    <td><Badge tone={stageTone[o.stage]}>{t.stage[o.stage]}</Badge></td>
+                    <td className="hidden sm:table-cell"><Badge tone={priorityTone[o.priority]}>{t.priority[o.priority]}</Badge></td>
+                    <td className="whitespace-nowrap text-right">{money(o.estimatedValue, locale)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </Card>
+
       </div>
     </>
   );

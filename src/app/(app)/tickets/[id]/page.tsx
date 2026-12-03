@@ -10,6 +10,7 @@ import { setTicketStatus, deleteTicket } from "@/actions/tickets";
 import { PageHeader, Card, Badge, Info, Empty, ticketTone, priorityTone, activityTone } from "@/components/ui";
 import ConfirmButton from "@/components/confirm-button";
 import DocumentsPanel from "@/components/documents-panel";
+import TicketStatusForm from "./status-form";
 
 export default async function TicketPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -55,11 +56,13 @@ export default async function TicketPage({ params }: { params: Promise<{ id: str
         </div>
         {can && (
           <Card title={t.ticket.status}>
-            <form action={setTicketStatus.bind(null, k.id)} className="space-y-3">
-              <select name="status" defaultValue={k.status} className="input">{TICKET_STATUSES.map((x) => <option key={x} value={x}>{t.ticketStatus[x]}</option>)}</select>
-              <textarea name="resolution" rows={4} placeholder={t.ticket.resolution} defaultValue={k.resolution ?? ""} className="input" />
-              <button className="btn-primary w-full">{t.app.save}</button>
-            </form>
+            <TicketStatusForm
+              action={setTicketStatus.bind(null, k.id)}
+              current={k.status}
+              resolution={k.resolution ?? ""}
+              options={TICKET_STATUSES.map((x) => ({ value: x, label: t.ticketStatus[x] }))}
+              labels={{ resolution: t.ticket.resolution, required: t.ticket.resolutionRequired, save: t.app.save }}
+            />
           </Card>
         )}
       </div>

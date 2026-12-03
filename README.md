@@ -1,7 +1,7 @@
 # CRM Tecnico-Commerciale
 
 Piattaforma web per la gestione delle relazioni tecnico-commerciali, dei sopralluoghi e del post-vendita.
-Interfaccia in **italiano** (predefinita) e **portoghese**.
+Interfaccia in **italiano**. Identità visiva TNT Service.
 
 ## Moduli
 
@@ -16,7 +16,7 @@ Interfaccia in **italiano** (predefinita) e **portoghese**.
 | 3 | Post-vendita (assistenza, manutenzione, garanzia, richieste documentali) | `/tickets` |
 | 3 | Fascicolo: cronologia unificata per cliente e opportunità | scheda cliente → Cronologia |
 | 4 | Archivio documentale (offerte, verbali, schede tecniche, documenti di sopralluogo) | `/documents` |
-| 4 | Scadenze con avviso anticipato e ricorrenza, notifiche, modelli e-mail, checklist | `/deadlines`, `/settings` |
+| 4 | Scadenze con avviso anticipato e ricorrenza, notifiche interne, modelli e-mail (aperti nel programma di posta dell'utente), checklist | `/deadlines`, `/settings` |
 | 5 | Report (pipeline, conversioni, offerte, attività, tempi per fase, scadenze, post-vendita) | `/reports` |
 | 5 | Ruoli, controllo accessi, registro attività (audit), esportazione dati GDPR | `/settings`, `/audit` |
 
@@ -25,7 +25,7 @@ Interfaccia in **italiano** (predefinita) e **portoghese**.
 - Next.js 15 (App Router, Server Actions) + TypeScript + Tailwind CSS 4
 - PostgreSQL + Prisma ORM
 - Sessione con JWT firmato in cookie httpOnly; password con bcrypt
-- Nessun servizio esterno obbligatorio (documenti salvati nel database; SMTP facoltativo)
+- Nessun servizio esterno: documenti salvati nel database (max 5 MB per file), nessun server e-mail
 
 ## Avvio in locale
 
@@ -45,9 +45,8 @@ Utenti demo: `admin@crm.local / Admin123!` (amministratore) · `commerciale@crm.
 |---|---|---|
 | `DATABASE_URL` | sì | Stringa di connessione PostgreSQL |
 | `AUTH_SECRET` | sì | Segreto casuale (min. 32 caratteri) per firmare le sessioni |
-| `SMTP_URL` | no | Es. `smtps://utente:password@smtp.provider.it:465`. Senza, le e-mail vengono solo registrate nello storico |
-| `MAIL_FROM` | no | Mittente delle e-mail |
-| `CRON_SECRET` | no | Protegge `/api/cron` (generazione giornaliera degli avvisi di scadenza) |
+| `FOLLOWUP_DAYS` | no | Giorni dopo l'invio di un'offerta senza risposta prima dell'avviso di follow-up (predefinito 7) |
+| `CRON_SECRET` | no | Protegge `/api/cron`, routine giornaliera facoltativa per gli avvisi di scadenze e follow-up |
 
 ## Ruoli
 

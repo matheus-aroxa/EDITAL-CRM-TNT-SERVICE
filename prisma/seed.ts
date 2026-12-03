@@ -38,8 +38,8 @@ async function main() {
   const L: Record<string, string[]> = {};
   for (const [kind, items] of Object.entries(lookups)) {
     L[kind] = [];
-    for (const [i, [it, pt]] of items.entries()) {
-      const l = await db.lookup.create({ data: { kind: kind as LookupKind, labelIt: it, labelPt: pt, order: i } });
+    for (const [i, [it]] of items.entries()) {
+      const l = await db.lookup.create({ data: { kind: kind as LookupKind, label: it, order: i } });
       L[kind].push(l.id);
     }
   }
@@ -47,11 +47,11 @@ async function main() {
   // Modelos de e-mail
   await db.emailTemplate.createMany({
     data: [
-      { name: "Conferma sopralluogo", subject: "Conferma sopralluogo – {{cliente}}", body: "Gentile {{contatto}},\n\ncon la presente confermiamo il sopralluogo relativo a \"{{oportunidade}}\".\n\nRestiamo a disposizione per qualsiasi chiarimento.\n\nCordiali saluti,\n{{usuario}}", locale: "it" },
-      { name: "Invio offerta", subject: "Offerta – {{oportunidade}}", body: "Gentile {{contatto}},\n\nin allegato trasmettiamo la nostra offerta relativa a \"{{oportunidade}}\".\n\nCordiali saluti,\n{{usuario}}", locale: "it" },
-      { name: "Follow-up offerta", subject: "Aggiornamento sulla nostra offerta", body: "Gentile {{contatto}},\n\nle scriviamo per sapere se ha avuto modo di valutare la nostra proposta per \"{{oportunidade}}\".\n\nCordiali saluti,\n{{usuario}}", locale: "it" },
-      { name: "Richiesta documenti", subject: "Richiesta documentazione – {{cliente}}", body: "Gentile {{contatto}},\n\nper procedere abbiamo bisogno della seguente documentazione:\n- \n\nGrazie per la collaborazione.\n{{usuario}}", locale: "it" },
-      { name: "Promemoria rinnovo", subject: "Promemoria scadenza – {{cliente}}", body: "Gentile {{contatto}},\n\nle ricordiamo che è in scadenza un servizio relativo al vostro impianto. Possiamo fissare un appuntamento?\n\nCordiali saluti,\n{{usuario}}", locale: "it" },
+      { name: "Conferma sopralluogo", subject: "Conferma sopralluogo – {{cliente}}", body: "Gentile {{contatto}},\n\ncon la presente confermiamo il sopralluogo relativo a \"{{opportunita}}\".\n\nRestiamo a disposizione per qualsiasi chiarimento.\n\nCordiali saluti,\n{{utente}}" },
+      { name: "Invio offerta", subject: "Offerta – {{opportunita}}", body: "Gentile {{contatto}},\n\nin allegato trasmettiamo la nostra offerta relativa a \"{{opportunita}}\".\n\nCordiali saluti,\n{{utente}}" },
+      { name: "Follow-up offerta", subject: "Aggiornamento sulla nostra offerta", body: "Gentile {{contatto}},\n\nle scriviamo per sapere se ha avuto modo di valutare la nostra proposta per \"{{opportunita}}\".\n\nCordiali saluti,\n{{utente}}" },
+      { name: "Richiesta documenti", subject: "Richiesta documentazione – {{cliente}}", body: "Gentile {{contatto}},\n\nper procedere abbiamo bisogno della seguente documentazione:\n- \n\nGrazie per la collaborazione.\n{{utente}}" },
+      { name: "Promemoria rinnovo", subject: "Promemoria scadenza – {{cliente}}", body: "Gentile {{contatto}},\n\nle ricordiamo che è in scadenza un servizio relativo al vostro impianto. Possiamo fissare un appuntamento?\n\nCordiali saluti,\n{{utente}}" },
     ],
   });
 
@@ -161,7 +161,7 @@ async function main() {
       { type: "CHECK", title: "Verifica produzione impianto", startAt: at(3, 9), endAt: at(3, 11), assignedToId: tech.id, accountId: sanVito.id, siteId: sanVito.sites[0].id },
       { type: "MEETING", title: "Riunione con ufficio tecnico comunale", startAt: at(4, 15), assignedToId: sales.id, accountId: comune.id },
       { type: "INTERVENTION", title: "Avvio cantiere capannone B", startAt: at(6, 8), endAt: at(6, 17), assignedToId: tech.id, accountId: metal.id, siteId: metal.sites[0].id },
-      { type: "INSPECTION", title: "Sopralluogo hotel – rilievo copertura", startAt: at(-10, 10), status: "DONE", outcome: "Copertura idonea, 420 m² disponibili", assignedToId: tech.id, accountId: hotel.id, siteId: hotel.sites[0].id, data: { consumptionKwh: 185000, availableAreaM2: 420, roofType: "Piana", orientation: "Sud", existingSystems: "Nessuno", photosTaken: true } },
+      { type: "INSPECTION", title: "Sopralluogo hotel – rilievo copertura", startAt: at(-10, 10), status: "DONE", outcome: "Copertura idonea, 420 m² disponibili", assignedToId: tech.id, accountId: hotel.id, siteId: hotel.sites[0].id, data: { consumptionKwh: 185000, availableAreaM2: 420, roofType: "Piana", orientation: "Sud", existingSystems: "Nessuno" } },
     ],
   });
 

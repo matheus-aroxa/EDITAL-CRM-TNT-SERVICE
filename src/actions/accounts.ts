@@ -51,8 +51,9 @@ export async function updateAccount(id: string, fd: FormData) {
 
 export async function deleteAccount(id: string) {
   const s = await requireWrite("accounts");
-  const acc = await db.account.delete({ where: { id } });
-  await audit(s.userId, "DELETE", "Account", id, { name: acc.name });
+  await db.account.delete({ where: { id } });
+  // escopo 8.4: registra QUE houve exclusão, sem guardar os dados apagados
+  await audit(s.userId, "DELETE", "Account", id);
   redirect("/accounts");
 }
 

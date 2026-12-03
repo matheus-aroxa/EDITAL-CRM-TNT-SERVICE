@@ -30,7 +30,7 @@ export default async function DocumentsPanel({ accountId, opportunityId, ticketI
             {opportunityId && <input type="hidden" name="opportunityId" value={opportunityId} />}
             {ticketId && <input type="hidden" name="ticketId" value={ticketId} />}
             <div className="min-w-60 flex-1">
-              <label className="label">{t.document.name} (max 10 MB)</label>
+              <label className="label">{t.document.name} ({t.document.maxSize})</label>
               <input type="file" name="file" required className="input" />
             </div>
             <div>

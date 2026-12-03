@@ -99,7 +99,7 @@ export default async function DeadlinesPage({ searchParams }: { searchParams: Pr
                     {can && (
                       <div className="flex justify-end gap-1">
                         {!d.done && <form action={completeDeadline.bind(null, d.id)}><button className="btn-ghost text-emerald-600" title={t.deadline.markDone}><Check size={15} /></button></form>}
-                        <Collapsible label={<Pencil size={14} />} buttonClass="btn-ghost" className="[&[open]]:absolute [&[open]]:right-10 [&[open]]:z-20 [&[open]]:w-[760px] [&[open]>div]:bg-white [&[open]>div]:shadow-lg">
+                        <Collapsible label={<Pencil size={14} />} buttonClass="btn-ghost" className="lg:[&[open]]:absolute lg:[&[open]]:right-10 lg:[&[open]]:z-20 lg:[&[open]]:w-[760px] [&[open]>div]:bg-white [&[open]>div]:shadow-lg">
                           <DeadlineForm action={saveDeadline.bind(null, d.id)} t={t} users={users} accounts={accounts} d={d} />
                         </Collapsible>
                         <form action={deleteDeadline.bind(null, d.id)}><ConfirmButton message={t.app.confirmDelete} className="btn-ghost text-red-600"><Trash2 size={14} /></ConfirmButton></form>

@@ -38,3 +38,35 @@ export async function generateDeadlineNotifications() {
   }
   return due.length;
 }
+
+/**
+ * Follow-up de orçamento (escopo 3.8): orçamento enviado há N dias, ainda sem aceite nem recusa,
+ * gera UM aviso ao responsável da oportunidade. N vem de FOLLOWUP_DAYS (padrão 7).
+ */
+export async function generateQuoteFollowUps() {
+  const days = Number(process.env.FOLLOWUP_DAYS ?? 7) || 7;
+  const limit = new Date(Date.now() - days * 86400000);
+  const quotes = await db.quote.findMany({
+    where: { status: "SENT", sentAt: { lte: limit }, followUpNotifiedAt: null, opportunity: { stage: { notIn: ["WON", "LOST"] } } },
+    include: { opportunity: { select: { id: true, code: true, title: true, ownerId: true, account: { select: { name: true } } } } },
+    take: 200,
+  });
+  if (!quotes.length) return 0;
+  const admins = await db.user.findMany({ where: { role: "ADMIN", active: true }, select: { id: true } });
+  for (const q of quotes) {
+    const owner = q.opportunity.ownerId ?? q.createdById;
+    const targets = owner ? [owner] : admins.map((a) => a.id);
+    for (const userId of targets) {
+      await db.notification.create({
+        data: {
+          userId,
+          title: `📨 Follow-up offerta ${q.number} v${q.version}`,
+          body: `${q.opportunity.account.name} · ${q.opportunity.title} · inviata da ${days} giorni senza risposta`,
+          link: `/quotes/${q.id}`,
+        },
+      });
+    }
+    await db.quote.update({ where: { id: q.id }, data: { followUpNotifiedAt: new Date() } });
+  }
+  return quotes.length;
+}

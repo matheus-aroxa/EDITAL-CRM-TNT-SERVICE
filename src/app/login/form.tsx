@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { login } from "@/actions/auth";
-import type { Dict } from "@/i18n/pt";
+import type { Dict } from "@/i18n/it";
 
 export default function LoginForm({ t }: { t: Dict["login"] }) {
   const [state, action, pending] = useActionState(login, undefined);

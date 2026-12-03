@@ -36,9 +36,12 @@ export async function setTicketStatus(id: string, fd: FormData) {
   const status = oneOf(fd, "status", TICKET_STATUSES, "OPEN");
   const resolved = status === "RESOLVED" || status === "CLOSED";
   const prev = await db.ticket.findUniqueOrThrow({ where: { id } });
+  const resolution = str(fd, "resolution") ?? prev.resolution;
+  // escopo 5.1: resolver ou fechar exige descrever a solução
+  if (resolved && !resolution) throw new Error("Descrivere la soluzione per chiudere la richiesta");
   await db.ticket.update({
     where: { id },
-    data: { status, resolution: str(fd, "resolution") ?? prev.resolution, resolvedAt: resolved ? prev.resolvedAt ?? new Date() : null },
+    data: { status, resolution, resolvedAt: resolved ? prev.resolvedAt ?? new Date() : null },
   });
   await audit(s.userId, "UPDATE", "Ticket", id, { status: [prev.status, status] });
   revalidatePath(`/tickets/${id}`);

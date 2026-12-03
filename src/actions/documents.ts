@@ -7,13 +7,13 @@ import { audit } from "@/lib/audit";
 import { str, oneOf } from "@/lib/forms";
 
 const CATS = ["QUOTE", "MINUTES", "TECH_SHEET", "INSPECTION", "COMMUNICATION", "CONTRACT", "OTHER"] as const;
-const MAX = 10 * 1024 * 1024;
+const MAX = 5 * 1024 * 1024; // escopo 4.9
 
 export async function uploadDocument(fd: FormData) {
   const s = await requireWrite("documents");
   const file = fd.get("file");
-  if (!(file instanceof File) || file.size === 0) throw new Error("Arquivo obrigatório");
-  if (file.size > MAX) throw new Error("Arquivo maior que 10 MB");
+  if (!(file instanceof File) || file.size === 0) throw new Error("File obbligatorio");
+  if (file.size > MAX) throw new Error("File superiore a 5 MB");
 
   let accountId = str(fd, "accountId");
   const opportunityId = str(fd, "opportunityId");

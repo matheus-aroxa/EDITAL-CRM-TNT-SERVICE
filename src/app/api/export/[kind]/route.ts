@@ -30,10 +30,15 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ kind
     ));
   }
   if (kind === "accounts") {
-    const rows = await db.account.findMany({ include: { sector: true, channel: true, owner: true, contacts: { where: { isPrimary: true } } }, orderBy: { name: "asc" } });
+    const where: Prisma.AccountWhereInput = {};
+    if (sp.get("type")) where.type = sp.get("type") as Prisma.AccountWhereInput["type"];
+    if (sp.get("sector")) where.sectorId = sp.get("sector")!;
+    if (sp.get("channel")) where.channelId = sp.get("channel")!;
+    if (sp.get("q")) where.name = { contains: sp.get("q")!, mode: "insensitive" };
+    const rows = await db.account.findMany({ where, include: { sector: true, channel: true, owner: true, contacts: { where: { isPrimary: true } } }, orderBy: { name: "asc" } });
     return csvResponse("accounts", toCsv(
       [t.account.name, t.account.type, t.account.vatNumber, t.account.email, t.account.phone, t.account.city, t.account.province, t.account.sector, t.account.channel, t.account.owner, t.account.contacts],
-      rows.map((a) => [a.name, t.accountType[a.type], a.vatNumber, a.email, a.phone, a.city, a.province, a.sector?.labelIt, a.channel?.labelIt, a.owner?.name, a.contacts[0] ? `${a.contacts[0].firstName} ${a.contacts[0].lastName ?? ""}` : ""]),
+      rows.map((a) => [a.name, t.accountType[a.type], a.vatNumber, a.email, a.phone, a.city, a.province, a.sector?.label, a.channel?.label, a.owner?.name, a.contacts[0] ? `${a.contacts[0].firstName} ${a.contacts[0].lastName ?? ""}` : ""]),
     ));
   }
   if (kind === "tickets") {

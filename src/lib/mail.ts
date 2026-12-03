@@ -1,16 +1,10 @@
-import nodemailer from "nodemailer";
-
-// Envio real só acontece se SMTP_URL estiver configurado (ex.: smtps://usuario:senha@smtp.provedor.it:465).
-// Sem SMTP, a comunicação é registrada no histórico e o sistema avisa — o servidor de e-mail é serviço de terceiros,
-// fora do escopo do edital, e o cliente configura o dele na implantação.
-export async function sendMail(to: string, subject: string, text: string): Promise<boolean> {
-  const url = process.env.SMTP_URL;
-  if (!url) return false;
-  const transport = nodemailer.createTransport(url);
-  await transport.sendMail({ from: process.env.MAIL_FROM ?? "crm@localhost", to, subject, text });
-  return true;
-}
-
+// Modelos de e-mail (escopo 6.2): substitui {{variavel}} pelos dados do cliente.
+// Não há servidor de e-mail (escopo 6.1): o texto pronto é aberto no programa de e-mail do usuário.
 export function fillTemplate(text: string, vars: Record<string, string | null | undefined>) {
   return text.replace(/\{\{\s*(\w+)\s*\}\}/g, (_, k) => vars[k] ?? "");
+}
+
+/** Link mailto: com destinatário, assunto e texto (abre Outlook, Gmail etc. configurado no computador) */
+export function mailtoUrl(to: string, subject: string, body: string) {
+  return `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }

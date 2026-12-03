@@ -5,7 +5,6 @@ import { db } from "@/lib/db";
 import { requireWrite } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { str, req, oneOf, dateVal } from "@/lib/forms";
-import { sendMail } from "@/lib/mail";
 
 const TYPES = ["EMAIL", "CALL", "MEETING", "LETTER", "OTHER"] as const;
 
@@ -34,25 +33,20 @@ export async function logCommunication(fd: FormData) {
   refresh(accountId, opportunityId);
 }
 
-/** Envia e-mail (se houver SMTP) e sempre registra no histórico */
-export async function sendEmail(_prev: { ok?: boolean; sent?: boolean } | undefined, fd: FormData) {
+/**
+ * Escopo 6.1: o e-mail é escrito no programa de e-mail do próprio usuário (link mailto:).
+ * Esta ação só registra a comunicação no histórico do cliente, no momento em que ele é aberto.
+ */
+export async function logEmail(fd: FormData) {
   const s = await requireWrite("communications");
   const accountId = str(fd, "accountId");
   const opportunityId = str(fd, "opportunityId");
   const to = req(fd, "to");
-  const subject = req(fd, "subject");
-  const body = req(fd, "body");
-  let sent = false;
-  try {
-    sent = await sendMail(to, subject, body);
-  } catch (e) {
-    console.error("smtp", e);
-  }
   const contact = await db.contact.findFirst({ where: { email: to, ...(accountId ? { accountId } : {}) }, select: { id: true } });
   const c = await db.communication.create({
-    data: { type: "EMAIL", direction: "OUTBOUND", subject, body, toEmail: to, accountId, opportunityId, contactId: contact?.id, userId: s.userId },
+    data: { type: "EMAIL", direction: "OUTBOUND", subject: req(fd, "subject"), body: str(fd, "body"), toEmail: to, accountId, opportunityId, contactId: contact?.id, userId: s.userId },
   });
-  await audit(s.userId, "SEND", "Communication", c.id, { to, smtp: sent });
+  await audit(s.userId, "CREATE", "Communication", c.id, { email: true });
   refresh(accountId, opportunityId);
-  return { ok: true, sent };
+  return { ok: true };
 }

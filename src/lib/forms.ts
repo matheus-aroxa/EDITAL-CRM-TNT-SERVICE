@@ -10,7 +10,7 @@ export function str(fd: FormData, k: string): string | null {
 
 export function req(fd: FormData, k: string): string {
   const v = str(fd, k);
-  if (!v) throw new Error(`Campo obrigatório: ${k}`);
+  if (!v) throw new Error(`Campo obbligatorio: ${k}`);
   return v;
 }
 

@@ -16,7 +16,7 @@ export default function ActivityForm({ action, accounts, users, types, statuses,
   const [type, setType] = useState(initial.type ?? "MEETING");
   const [accountId, setAccountId] = useState(initial.accountId ?? "");
   const acc = accounts.find((a) => a.id === accountId);
-  const d = (initial.data ?? {}) as Record<string, string | number | boolean | null>;
+  const d = (initial.data ?? {}) as Record<string, string | number | null>;
   const same = initial.accountId === accountId;
 
   return (
@@ -73,7 +73,6 @@ export default function ActivityForm({ action, accounts, users, types, statuses,
             <div><label className="label">{labels.roofType}</label><input name="d_roofType" defaultValue={(d.roofType as string) ?? ""} className="input" /></div>
             <div><label className="label">{labels.orientation}</label><input name="d_orientation" defaultValue={(d.orientation as string) ?? ""} className="input" /></div>
             <div><label className="label">{labels.existingSystems}</label><input name="d_existingSystems" defaultValue={(d.existingSystems as string) ?? ""} className="input" /></div>
-            <label className="flex items-center gap-2 pt-5 text-sm"><input type="checkbox" name="d_photosTaken" defaultChecked={!!d.photosTaken} /> {labels.photosTaken}</label>
           </div>
         </fieldset>
       )}

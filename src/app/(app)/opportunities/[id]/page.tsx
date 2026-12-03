@@ -74,7 +74,7 @@ export default async function OpportunityPage({ params, searchParams }: { params
           ))}
           {can && (
             <Collapsible label={t.stage.LOST} buttonClass={clsx("btn text-xs", o.stage === "LOST" ? "bg-red-600 text-white" : "bg-red-50 text-red-700 hover:bg-red-100")}>
-              <form action={moveStageForm.bind(null, o.id)} className="flex w-80 gap-2">
+              <form action={moveStageForm.bind(null, o.id)} className="flex w-full max-w-xs gap-2">
                 <input type="hidden" name="stage" value="LOST" />
                 <input name="lostReason" required placeholder={t.opportunity.lostReason} defaultValue={o.lostReason ?? ""} className="input" />
                 <button className="btn-danger">OK</button>
@@ -85,7 +85,7 @@ export default async function OpportunityPage({ params, searchParams }: { params
         {o.stage === "LOST" && o.lostReason && <p className="mt-2 text-sm text-red-700">{t.opportunity.lostReason}: {o.lostReason}</p>}
       </div>
 
-      <nav className="no-print mb-4 flex gap-1 border-b border-slate-200">
+      <nav className="no-print mb-4 flex flex-wrap gap-1 border-b border-slate-200">
         {TABS.map((k) => (
           <Link key={k} href={`${path}?tab=${k}`} className={clsx("-mb-px border-b-2 px-3 py-2 text-sm", tab === k ? "border-brand-600 font-medium text-brand-700" : "border-transparent text-slate-500 hover:text-slate-800")}>
             {{ overview: t.app.details, timeline: t.account.timeline, documents: `${t.document.title} (${o._count.documents})`, communications: `${t.communication.title} (${o._count.communications})` }[k]}
@@ -119,7 +119,7 @@ export default async function OpportunityPage({ params, searchParams }: { params
           </div>
 
           <div className="space-y-4 lg:col-span-2">
-            <Card title={t.opportunity.quotes} actions={canWrite(s.role, "quotes") && <form action={createQuoteVersion.bind(null, o.id)}><button className="btn-primary"><Plus size={14} /> {o.quotes.length ? t.quote.newVersion : t.quote.new}</button></form>} bodyClass="p-0">
+            <Card title={t.opportunity.quotes} actions={canWrite(s.role, "quotes") && <form action={createQuoteVersion.bind(null, o.id)}><button className="btn-primary"><Plus size={14} /> {o.quotes.length ? t.quote.newVersion : t.quote.new}</button></form>} bodyClass="p-0 overflow-x-auto">
               {o.quotes.length === 0 ? <Empty>{t.app.noData}</Empty> : (
                 <table className="table">
                   <thead><tr><th>{t.quote.number}</th><th>{t.quote.version}</th><th>{t.quote.status}</th><th className="text-right">{t.quote.total}</th><th>{t.quote.validUntil}</th></tr></thead>

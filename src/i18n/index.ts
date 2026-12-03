@@ -1,20 +1,10 @@
-import { cookies } from "next/headers";
-import it from "./it";
-import pt, { type Dict } from "./pt";
+import it, { type Dict } from "./it";
 
-export type Locale = "it" | "pt";
-export const LOCALE_COOKIE = "crm_locale";
-const dicts: Record<Locale, Dict> = { it, pt };
-
-// Idioma padrão é italiano (cliente final); o usuário troca no menu e a escolha fica num cookie
-export async function getLocale(): Promise<Locale> {
-  const v = (await cookies()).get(LOCALE_COOKIE)?.value;
-  return v === "pt" ? "pt" : "it";
-}
+// O sistema é somente em italiano (escopo 2.6). getDict() mantém a mesma forma usada pelas telas.
+export type Locale = "it";
 
 export async function getDict(): Promise<{ t: Dict; locale: Locale }> {
-  const locale = await getLocale();
-  return { t: dicts[locale], locale };
+  return { t: it, locale: "it" };
 }
 
 export type { Dict };

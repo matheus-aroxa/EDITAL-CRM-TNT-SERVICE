@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
 import { requireWrite } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { notify } from "@/lib/notifications";
-import { str, req, num, dateVal, oneOf, bool } from "@/lib/forms";
+import { str, req, num, dateVal, oneOf } from "@/lib/forms";
 import { ACTIVITY_TYPES, ACTIVITY_STATUSES } from "@/lib/constants";
 import { moveStage } from "./opportunities";
 
@@ -18,7 +18,6 @@ function inspectionData(fd: FormData) {
     roofType: str(fd, "d_roofType"),
     orientation: str(fd, "d_orientation"),
     existingSystems: str(fd, "d_existingSystems"),
-    photosTaken: bool(fd, "d_photosTaken"),
   };
 }
 

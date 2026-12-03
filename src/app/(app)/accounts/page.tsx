@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Plus, Download } from "lucide-react";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { getDict } from "@/i18n";
@@ -43,6 +43,7 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
   return (
     <>
       <PageHeader title={t.account.title} subtitle={`${rows.length} ${t.app.total.toLowerCase()}`}>
+        <a href={`/api/export/accounts?${new URLSearchParams(Object.entries(sp).filter(([, v]) => v) as [string, string][]).toString()}`} className="btn-secondary"><Download size={15} /> CSV</a>
         {canWrite(s.role, "accounts") && (
           <LinkButton href="/accounts/new" variant="primary">
             <Plus size={15} /> {t.account.new}

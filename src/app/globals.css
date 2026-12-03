@@ -1,14 +1,18 @@
 @import "tailwindcss";
 
-/* Paleta: verde-petróleo (energia/sustentabilidade) sobre neutros frios */
+/* Identidade visual TNT Service: azul-violeta do selo (marinho #0b0870 → azul vivo #4717e7)
+   e a onda tricolor italiana como detalhe. Os tons "brand" são usados em botões, links e destaques. */
 @theme {
-  --color-brand-50: #eef7f6;
-  --color-brand-100: #d5ecea;
-  --color-brand-200: #a9d8d3;
-  --color-brand-500: #1f8a83;
-  --color-brand-600: #17716b;
-  --color-brand-700: #125a55;
-  --color-brand-900: #0b3532;
+  --color-brand-50: #f1effe;
+  --color-brand-100: #e2defc;
+  --color-brand-200: #c4bbf8;
+  --color-brand-500: #4a2fe0;
+  --color-brand-600: #3a1fcf;
+  --color-brand-700: #2a14a8;
+  --color-brand-800: #1a0d86;
+  --color-brand-900: #0d0a66;
+  --color-it-green: #009246;
+  --color-it-red: #ce2b37;
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
@@ -63,6 +67,10 @@ body {
   }
   .badge {
     @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium;
+  }
+  /* fundo do menu e do login: o mesmo gradiente do selo */
+  .brand-gradient {
+    background: linear-gradient(160deg, #3d16d8 0%, #1f0ca3 45%, #0b0870 100%);
   }
   .page-title {
     @apply text-xl font-semibold text-slate-900;

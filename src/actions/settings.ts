@@ -14,7 +14,7 @@ const ROLES = ["ADMIN", "SALES", "TECHNICIAN", "VIEWER"] as const;
 
 export async function saveLookup(id: string | null, fd: FormData) {
   const s = await requireWrite("settings");
-  const data = { kind: oneOf(fd, "kind", KINDS, "SECTOR"), labelIt: req(fd, "labelIt"), labelPt: str(fd, "labelPt") ?? req(fd, "labelIt"), order: int(fd, "order") ?? 0, active: id ? bool(fd, "active") : true };
+  const data = { kind: oneOf(fd, "kind", KINDS, "SECTOR"), label: req(fd, "label"), order: int(fd, "order") ?? 0, active: id ? bool(fd, "active") : true };
   const l = id ? await db.lookup.update({ where: { id }, data }) : await db.lookup.create({ data });
   await audit(s.userId, id ? "UPDATE" : "CREATE", "Lookup", l.id);
   revalidatePath("/settings");
@@ -33,6 +33,8 @@ export async function saveUser(id: string | null, fd: FormData) {
     ...(password ? { passwordHash: await bcrypt.hash(password, 10) } : {}),
   };
   if (!id && !password) throw new Error("Password obbligatoria");
+  // escopo 8.3: mínimo de 8 caracteres, verificado no servidor (o navegador também valida)
+  if (password && password.length < 8) throw new Error("La password deve avere almeno 8 caratteri");
   if (id === s.userId && (!data.active || data.role !== "ADMIN")) throw new Error("Non puoi disattivare o declassare te stesso");
   const u = id ? await db.user.update({ where: { id }, data }) : await db.user.create({ data: { ...data, passwordHash: data.passwordHash! } });
   await audit(s.userId, id ? "UPDATE" : "CREATE", "User", u.id, { role: u.role, active: u.active, passwordChanged: !!password });
@@ -43,7 +45,7 @@ export async function saveUser(id: string | null, fd: FormData) {
 
 export async function saveEmailTemplate(id: string | null, fd: FormData) {
   const s = await requireWrite("templates");
-  const data = { name: req(fd, "name"), subject: req(fd, "subject"), body: req(fd, "body"), locale: str(fd, "locale") ?? "it" };
+  const data = { name: req(fd, "name"), subject: req(fd, "subject"), body: req(fd, "body") };
   const tpl = id ? await db.emailTemplate.update({ where: { id }, data }) : await db.emailTemplate.create({ data });
   await audit(s.userId, id ? "UPDATE" : "CREATE", "EmailTemplate", tpl.id);
   revalidatePath("/settings");

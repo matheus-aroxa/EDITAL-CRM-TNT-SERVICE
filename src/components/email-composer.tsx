@@ -1,25 +1,40 @@
 "use client";
 
-import { useActionState, useState } from "react";
-import { sendEmail } from "@/actions/communications";
+import { useState, useTransition } from "react";
+import { Mail } from "lucide-react";
+import { logEmail } from "@/actions/communications";
+import { mailtoUrl } from "@/lib/mail";
 
 type Tpl = { id: string; name: string; subject: string; body: string };
-type Labels = { to: string; template: string; subject: string; body: string; send: string; sent: string; smtpMissing: string };
+type Labels = { to: string; template: string; subject: string; body: string; open: string; logged: string };
 
-// Compositor de e-mail: ao escolher um modelo, preenche assunto e texto (variáveis já substituídas no servidor)
+// Escopo 6.1: escolher um modelo preenche assunto e texto (variáveis já substituídas no servidor);
+// o botão registra a comunicação no histórico e abre o programa de e-mail do usuário com tudo pronto.
 export default function EmailComposer({ templates, recipients, accountId, opportunityId, labels }: { templates: Tpl[]; recipients: { email: string; label: string }[]; accountId?: string; opportunityId?: string; labels: Labels }) {
-  const [state, action, pending] = useActionState(sendEmail, undefined);
+  const [to, setTo] = useState(recipients[0]?.email ?? "");
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
+  const [done, setDone] = useState(false);
+  const [pending, start] = useTransition();
+
+  function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    start(async () => {
+      await logEmail(fd);
+      setDone(true);
+      window.location.href = mailtoUrl(to, subject, body);
+    });
+  }
 
   return (
-    <form action={action} className="space-y-3">
+    <form onSubmit={submit} className="space-y-3">
       {accountId && <input type="hidden" name="accountId" value={accountId} />}
       {opportunityId && <input type="hidden" name="opportunityId" value={opportunityId} />}
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <div>
           <label className="label">{labels.to}</label>
-          <input name="to" type="email" required list="crm-recipients" defaultValue={recipients[0]?.email} className="input" />
+          <input name="to" type="email" required list="crm-recipients" value={to} onChange={(e) => setTo(e.target.value)} className="input" />
           <datalist id="crm-recipients">
             {recipients.map((r) => <option key={r.email} value={r.email}>{r.label}</option>)}
           </datalist>
@@ -45,11 +60,11 @@ export default function EmailComposer({ templates, recipients, accountId, opport
       </div>
       <div>
         <label className="label">{labels.body}</label>
-        <textarea name="body" required rows={8} value={body} onChange={(e) => setBody(e.target.value)} className="input font-mono text-xs" />
+        <textarea name="body" rows={8} value={body} onChange={(e) => setBody(e.target.value)} className="input font-mono text-xs" />
       </div>
       <div className="flex items-center justify-end gap-3">
-        {state?.ok && <span className={`text-sm ${state.sent ? "text-emerald-600" : "text-amber-600"}`}>{state.sent ? labels.sent : labels.smtpMissing}</span>}
-        <button className="btn-primary" disabled={pending}>{labels.send}</button>
+        {done && <span className="text-sm text-emerald-600">{labels.logged}</span>}
+        <button className="btn-primary" disabled={pending}><Mail size={15} /> {labels.open}</button>
       </div>
     </form>
   );

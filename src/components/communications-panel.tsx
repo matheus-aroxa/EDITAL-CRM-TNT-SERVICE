@@ -8,7 +8,7 @@ import { logCommunication } from "@/actions/communications";
 import { Empty, Collapsible, Badge } from "./ui";
 import EmailComposer from "./email-composer";
 
-// Histórico de comunicações + envio de e-mail com modelos + registro manual
+// Histórico de comunicações (6.3) + e-mail a partir de modelos (6.1, 6.2) + registro manual
 export default async function CommunicationsPanel({ accountId, opportunityId }: { accountId: string; opportunityId?: string }) {
   const s = await requireSession();
   const { t } = await getDict();
@@ -21,7 +21,7 @@ export default async function CommunicationsPanel({ accountId, opportunityId }: 
   ]);
   if (!account) return null;
   const contact = opp?.contact ?? account.contacts[0];
-  const vars = { cliente: account.name, contatto: contact ? fullName(contact) : "", contato: contact ? fullName(contact) : "", oportunidade: opp?.title ?? "", opportunita: opp?.title ?? "", usuario: me?.name ?? "", utente: me?.name ?? "" };
+  const vars = { cliente: account.name, contatto: contact ? fullName(contact) : "", opportunita: opp?.title ?? "", utente: me?.name ?? "" };
   const filled = templates.map((x) => ({ id: x.id, name: x.name, subject: fillTemplate(x.subject, vars), body: fillTemplate(x.body, vars) }));
   const recipients = [
     ...account.contacts.filter((c) => c.email).map((c) => ({ email: c.email!, label: fullName(c) })),
@@ -39,7 +39,7 @@ export default async function CommunicationsPanel({ accountId, opportunityId }: 
               recipients={recipients}
               accountId={accountId}
               opportunityId={opportunityId}
-              labels={{ to: t.communication.to, template: t.communication.template, subject: t.communication.subject, body: t.communication.body, send: t.communication.sendEmail, sent: t.communication.sent, smtpMissing: t.communication.smtpMissing }}
+              labels={{ to: t.communication.to, template: t.communication.template, subject: t.communication.subject, body: t.communication.body, open: t.communication.openMail, logged: t.communication.logged }}
             />
           </Collapsible>
           <Collapsible label={<><PhoneCall size={14} /> {t.communication.new}</>} className="w-full">

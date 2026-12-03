@@ -14,7 +14,7 @@ const prioColor: Record<string, string> = { LOW: "bg-slate-300", MEDIUM: "bg-sky
 export default function Board({ cards, stages, stageLabels, priorityLabels, lostPrompt, canEdit, locale }: Props) {
   const [pending, start] = useTransition();
   const [optimistic, setOptimistic] = useOptimistic(cards, (state, m: { id: string; stage: string }) => state.map((c) => (c.id === m.id ? { ...c, stage: m.stage, days: 0 } : c)));
-  const fmt = new Intl.NumberFormat(locale === "pt" ? "pt-BR" : "it-IT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+  const fmt = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 
   function drop(e: React.DragEvent, stage: string) {
     e.preventDefault();

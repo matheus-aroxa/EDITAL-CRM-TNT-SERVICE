@@ -1,8 +1,6 @@
-// Dizionario italiano (lingua principale per il cliente finale)
-import type { Dict } from "./pt";
-
-const it: Dict = {
-  app: { name: "CRM Tecnico-Commerciale", logout: "Esci", language: "Lingua", search: "Cerca", save: "Salva", cancel: "Annulla", edit: "Modifica", delete: "Elimina", create: "Nuovo", back: "Indietro", actions: "Azioni", noData: "Nessun record", confirmDelete: "Confermi l'eliminazione?", all: "Tutti", details: "Dettagli", filter: "Filtra", view: "Apri", yes: "Sì", no: "No", optional: "facoltativo", export: "Esporta", total: "Totale", open: "Apri", close: "Chiudi", add: "Aggiungi", forbidden: "Non hai i permessi per questa azione" },
+// Textos da interface. O sistema é somente em italiano (escopo 2.6); todo texto visível vem daqui.
+const it = {
+  app: { name: "CRM Tecnico-Commerciale", logout: "Esci", menu: "Menu", language: "Lingua", search: "Cerca", save: "Salva", cancel: "Annulla", edit: "Modifica", delete: "Elimina", create: "Nuovo", back: "Indietro", actions: "Azioni", noData: "Nessun record", confirmDelete: "Confermi l'eliminazione?", all: "Tutti", details: "Dettagli", filter: "Filtra", view: "Apri", yes: "Sì", no: "No", optional: "facoltativo", export: "Esporta", total: "Totale", open: "Apri", close: "Chiudi", add: "Aggiungi", forbidden: "Non hai i permessi per questa azione" },
   nav: { dashboard: "Dashboard", accounts: "Clienti e contatti", opportunities: "Richieste e opportunità", pipeline: "Pipeline", agenda: "Agenda", tickets: "Post-vendita", deadlines: "Scadenze", documents: "Documenti", reports: "Report", settings: "Impostazioni", users: "Utenti", audit: "Registro attività", templates: "Modelli e-mail", checklists: "Modelli checklist", lookups: "Classificazioni", notifications: "Notifiche" },
   login: { title: "Accedi", email: "E-mail", password: "Password", submit: "Accedi", invalid: "E-mail o password non validi" },
   roles: { ADMIN: "Amministratore", SALES: "Commerciale", TECHNICIAN: "Tecnico", VIEWER: "Sola lettura" },
@@ -13,28 +11,28 @@ const it: Dict = {
   asset: { new: "Nuovo impianto", name: "Nome", category: "Categoria", brandModel: "Marca / modello", powerKw: "Potenza (kW)", installedAt: "Data di installazione", warrantyUntil: "Garanzia fino al" },
   stage: { NEW: "Richiesta ricevuta", QUALIFIED: "Qualificata", INSPECTION: "Sopralluogo", DATA_COLLECTION: "Raccolta dati", PROPOSAL: "Predisposizione offerta", NEGOTIATION: "Negoziazione", WON: "Vinta", LOST: "Persa" },
   priority: { LOW: "Bassa", MEDIUM: "Media", HIGH: "Alta", URGENT: "Urgente" },
-  opportunity: { title: "Richieste e opportunità", new: "Nuova richiesta", name: "Titolo", description: "Descrizione della richiesta", stage: "Fase", priority: "Priorità", category: "Categoria", estimatedValue: "Valore stimato (€)", probability: "Probabilità (%)", expectedCloseDate: "Chiusura prevista", lostReason: "Motivo della perdita", account: "Cliente", contact: "Contatto", site: "Sito", owner: "Responsabile", moveTo: "Sposta in", quotes: "Offerte", history: "Storico fasi", code: "N." },
+  opportunity: { title: "Richieste e opportunità", new: "Nuova richiesta", name: "Titolo", description: "Descrizione della richiesta", stage: "Fase", priority: "Priorità", category: "Categoria", estimatedValue: "Valore stimato (€)", probability: "Probabilità (%)", expectedCloseDate: "Chiusura prevista", lostReason: "Motivo della perdita", lostReasonRequired: "Indicare il motivo della perdita", account: "Cliente", contact: "Contatto", site: "Sito", owner: "Responsabile", moveTo: "Sposta in", quotes: "Offerte", history: "Storico fasi", code: "N." },
   quoteStatus: { DRAFT: "Bozza", SENT: "Inviata", ACCEPTED: "Accettata", REJECTED: "Rifiutata", SUPERSEDED: "Sostituita" },
   quote: { new: "Nuova offerta", newVersion: "Nuova versione", number: "Numero", version: "Versione", title: "Titolo", status: "Stato", total: "Totale (€)", validUntil: "Valida fino al", items: "Voci", description: "Descrizione", quantity: "Q.tà", unitPrice: "Prezzo unit. (€)", addItem: "Aggiungi voce", print: "Stampa / PDF", markSent: "Segna come inviata", markAccepted: "Accettata", markRejected: "Rifiutata", heading: "OFFERTA", vatExcluded: "IVA esclusa" },
   activityType: { INSPECTION: "Sopralluogo", INTERVENTION: "Intervento", CHECK: "Verifica", SUPPORT: "Assistenza", MEETING: "Riunione", CALL: "Telefonata", FOLLOW_UP: "Follow-up", OTHER: "Altro" },
   activityStatus: { PLANNED: "Pianificata", DONE: "Completata", CANCELLED: "Annullata" },
-  activity: { title: "Agenda", new: "Nuova attività", name: "Titolo", type: "Tipo", status: "Stato", startAt: "Inizio", endAt: "Fine", assignedTo: "Responsabile", outcome: "Esito", notes: "Note", data: "Dati raccolti", week: "Settimana", list: "Elenco", today: "Oggi", complete: "Completa", inspectionData: { consumptionKwh: "Consumo annuo (kWh)", availableAreaM2: "Superficie disponibile (m²)", roofType: "Tipo di copertura", orientation: "Orientamento", existingSystems: "Impianti esistenti", photosTaken: "Foto scattate" } },
+  activity: { title: "Agenda", new: "Nuova attività", name: "Titolo", type: "Tipo", status: "Stato", startAt: "Inizio", endAt: "Fine", assignedTo: "Responsabile", outcome: "Esito", notes: "Note", data: "Dati raccolti", week: "Settimana", list: "Elenco", today: "Oggi", complete: "Completa", inspectionData: { consumptionKwh: "Consumo annuo (kWh)", availableAreaM2: "Superficie disponibile (m²)", roofType: "Tipo di copertura", orientation: "Orientamento", existingSystems: "Impianti esistenti" } },
   ticketType: { ASSISTANCE: "Assistenza", MAINTENANCE: "Manutenzione", WARRANTY: "Garanzia", DOCUMENT_REQUEST: "Richiesta documentale", OTHER: "Altro" },
   ticketStatus: { OPEN: "Aperta", IN_PROGRESS: "In lavorazione", WAITING: "In attesa", RESOLVED: "Risolta", CLOSED: "Chiusa" },
-  ticket: { title: "Post-vendita", new: "Nuova richiesta", name: "Oggetto", description: "Descrizione", type: "Tipo", status: "Stato", priority: "Priorità", asset: "Impianto", resolution: "Soluzione", code: "N." },
+  ticket: { title: "Post-vendita", new: "Nuova richiesta", name: "Oggetto", description: "Descrizione", type: "Tipo", status: "Stato", priority: "Priorità", asset: "Impianto", resolution: "Soluzione", resolutionRequired: "Descrivere la soluzione per chiudere la richiesta", code: "N." },
   deadlineType: { RENEWAL: "Rinnovo", CHECK: "Controllo periodico", DOCUMENT: "Documento", CONTRACT: "Contratto", RECALL: "Ricontatto", OTHER: "Altro" },
   deadline: { title: "Scadenze", new: "Nuova scadenza", name: "Descrizione", type: "Tipo", dueDate: "Scadenza", remindDaysBefore: "Avviso (giorni prima)", recurrenceMonths: "Ripeti ogni (mesi)", done: "Completata", markDone: "Completa", overdue: "Scaduta", upcoming: "Prossime" },
   docCategory: { QUOTE: "Offerta", MINUTES: "Verbale", TECH_SHEET: "Scheda tecnica", INSPECTION: "Documento di sopralluogo", COMMUNICATION: "Comunicazione", CONTRACT: "Contratto", OTHER: "Altro" },
-  document: { title: "Documenti", upload: "Carica documento", name: "File", category: "Categoria", size: "Dimensione", uploadedBy: "Caricato da", date: "Data", download: "Scarica", tooLarge: "File superiore a 10 MB" },
+  document: { title: "Documenti", upload: "Carica documento", name: "File", category: "Categoria", size: "Dimensione", uploadedBy: "Caricato da", date: "Data", download: "Scarica", tooLarge: "File superiore a 5 MB", maxSize: "max 5 MB" },
   note: { new: "Nuova nota", placeholder: "Scrivi una nota..." },
   communicationType: { EMAIL: "E-mail", CALL: "Telefonata", MEETING: "Riunione", LETTER: "Lettera", OTHER: "Altro" },
   direction: { INBOUND: "Ricevuta", OUTBOUND: "Inviata" },
-  communication: { title: "Comunicazioni", new: "Registra comunicazione", sendEmail: "Invia e-mail", subject: "Oggetto", body: "Messaggio", to: "A", template: "Modello", type: "Tipo", direction: "Direzione", sent: "E-mail registrata", smtpMissing: "Server e-mail non configurato: il messaggio è stato registrato nello storico" },
-  template: { new: "Nuovo modello", name: "Nome", subject: "Oggetto", body: "Testo", locale: "Lingua", variables: "Variabili disponibili" },
+  communication: { title: "Comunicazioni", new: "Registra comunicazione", sendEmail: "Scrivi e-mail", openMail: "Apri nel programma di posta", subject: "Oggetto", body: "Messaggio", to: "A", template: "Modello", type: "Tipo", direction: "Direzione", logged: "Comunicazione registrata nello storico" },
+  template: { new: "Nuovo modello", name: "Nome", subject: "Oggetto", body: "Testo", variables: "Variabili disponibili" },
   checklist: { title: "Checklist", new: "Nuovo modello di checklist", name: "Nome", items: "Voci (una per riga)", apply: "Applica checklist" },
   lookupKind: { SECTOR: "Settori", NEED: "Esigenze", CHANNEL: "Canali di acquisizione", REQUEST_CATEGORY: "Categorie di richiesta", SITE_TYPE: "Tipi di sito" },
-  lookup: { labelIt: "Etichetta (italiano)", labelPt: "Etichetta (portoghese)", new: "Nuova opzione" },
-  user: { new: "Nuovo utente", name: "Nome", email: "E-mail", role: "Ruolo", active: "Attivo", password: "Password", passwordHint: "lascia vuoto per non modificare" },
+  lookup: { label: "Etichetta", new: "Nuova opzione" },
+  user: { new: "Nuovo utente", name: "Nome", email: "E-mail", role: "Ruolo", active: "Attivo", password: "Password", passwordHint: "lascia vuoto per non modificare", passwordShort: "La password deve avere almeno 8 caratteri" },
   audit: { when: "Quando", who: "Chi", action: "Azione", entity: "Entità", details: "Dettagli" },
   dashboard: { title: "Dashboard", activeOpps: "Opportunità attive", pipelineValue: "Valore in pipeline", plannedActivities: "Attività pianificate (7 giorni)", openTickets: "Richieste post-vendita aperte", upcomingDeadlines: "Scadenze (30 giorni)", overdueDeadlines: "Scadenze superate", myAgenda: "Prossime attività", recentOpps: "Opportunità recenti", conversionRate: "Tasso di conversione" },
   reports: { title: "Report", pipelineByStage: "Pipeline per fase", conversions: "Conversioni", quotesIssued: "Offerte emesse", openActivities: "Attività aperte", handlingTimes: "Tempo medio per fase (giorni)", deadlines: "Scadenze", tickets: "Post-vendita", period: "Periodo", from: "Dal", to: "Al", count: "Quantità", value: "Valore", won: "Vinte", lost: "Perse", rate: "Tasso", avgResolution: "Tempo medio di risoluzione (giorni)", byStatus: "Per stato", byType: "Per tipo", daysToClose: "Giorni medi alla chiusura", exportCsv: "Esporta CSV" },
@@ -42,3 +40,4 @@ const it: Dict = {
 };
 
 export default it;
+export type Dict = typeof it;

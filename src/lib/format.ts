@@ -4,7 +4,7 @@ type Num = number | string | { toString(): string } | null | undefined;
 export function money(v: Num, locale = "it") {
   if (v === null || v === undefined || v === "") return "—";
   const n = Number(v.toString());
-  return new Intl.NumberFormat(locale === "pt" ? "pt-BR" : "it-IT", { style: "currency", currency: "EUR" }).format(n);
+  return new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" }).format(n);
 }
 
 export function date(d?: Date | string | null) {

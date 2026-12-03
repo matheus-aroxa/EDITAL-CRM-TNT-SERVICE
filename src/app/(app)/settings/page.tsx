@@ -42,11 +42,10 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
                 <ul className="mb-3 divide-y divide-slate-100">
                   {rows.map((l) => (
                     <li key={l.id} className="py-1.5">
-                      <Collapsible label={<span className={clsx("flex w-full justify-between gap-2 text-left", !l.active && "text-slate-400 line-through")}><span>{l.labelIt} <span className="text-xs text-slate-400">/ {l.labelPt}</span></span><Pencil size={12} /></span>} buttonClass="w-full text-sm cursor-pointer">
+                      <Collapsible label={<span className={clsx("flex w-full justify-between gap-2 text-left", !l.active && "text-slate-400 line-through")}><span>{l.label}</span><Pencil size={12} /></span>} buttonClass="w-full text-sm cursor-pointer">
                         <form action={saveLookup.bind(null, l.id)} className="grid grid-cols-6 gap-2">
                           <input type="hidden" name="kind" value={kind} />
-                          <input name="labelIt" required defaultValue={l.labelIt} className="input col-span-2" />
-                          <input name="labelPt" defaultValue={l.labelPt} className="input col-span-2" />
+                          <input name="label" required defaultValue={l.label} className="input col-span-4" />
                           <input name="order" type="number" defaultValue={l.order} className="input" />
                           <label className="flex items-center gap-1 text-xs"><input type="checkbox" name="active" defaultChecked={l.active} /> {t.user.active}</label>
                           <div className="col-span-6 flex justify-end"><button className="btn-primary">{t.app.save}</button></div>
@@ -57,8 +56,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
                 </ul>
                 <form action={saveLookup.bind(null, null)} className="flex gap-2">
                   <input type="hidden" name="kind" value={kind} />
-                  <input name="labelIt" required placeholder={t.lookup.labelIt} className="input" />
-                  <input name="labelPt" placeholder={t.lookup.labelPt} className="input" />
+                  <input name="label" required placeholder={t.lookup.label} className="input" />
                   <input type="hidden" name="order" value={rows.length} />
                   <button className="btn-secondary"><Plus size={14} /></button>
                 </form>
@@ -70,7 +68,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
 
       {tab === "templates" && (
         <Card title={t.nav.templates}>
-          <p className="mb-3 text-xs text-slate-500">{t.template.variables}: <code>{"{{cliente}} {{contatto}} {{oportunidade}} {{usuario}}"}</code></p>
+          <p className="mb-3 text-xs text-slate-500">{t.template.variables}: <code>{"{{cliente}} {{contatto}} {{opportunita}} {{utente}}"}</code></p>
           {canTpl && <Collapsible label={<><Plus size={14} /> {t.template.new}</>} className="mb-4"><TemplateForm action={saveEmailTemplate.bind(null, null)} t={t} /></Collapsible>}
           {await (async () => {
             const rows = await db.emailTemplate.findMany({ orderBy: { name: "asc" } });
@@ -80,7 +78,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
                 {rows.map((x) => (
                   <li key={x.id} className="py-3">
                     <div className="flex items-start justify-between gap-2">
-                      <div><div className="font-medium">{x.name} <Badge>{x.locale.toUpperCase()}</Badge></div><div className="text-sm text-slate-500">{x.subject}</div></div>
+                      <div><div className="font-medium">{x.name}</div><div className="text-sm text-slate-500">{x.subject}</div></div>
                       {canTpl && <form action={deleteEmailTemplate.bind(null, x.id)}><ConfirmButton message={t.app.confirmDelete} className="btn-ghost text-red-600"><Trash2 size={14} /></ConfirmButton></form>}
                     </div>
                     {canTpl && <Collapsible label={<><Pencil size={12} /> {t.app.edit}</>} buttonClass="btn-ghost text-xs mt-1"><TemplateForm action={saveEmailTemplate.bind(null, x.id)} t={t} x={x} /></Collapsible>}
@@ -119,17 +117,17 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       {tab === "users" && (
         <Card title={t.nav.users}>
           <Collapsible label={<><Plus size={14} /> {t.user.new}</>} className="mb-4"><UserForm action={saveUser.bind(null, null)} t={t} /></Collapsible>
-          <table className="table">
+          <div className="overflow-x-auto"><table className="table">
             <thead><tr><th>{t.user.name}</th><th>{t.user.email}</th><th>{t.user.role}</th><th>{t.user.active}</th><th /></tr></thead>
             <tbody>
               {(await db.user.findMany({ orderBy: { name: "asc" } })).map((u) => (
                 <tr key={u.id}>
                   <td className="font-medium">{u.name}</td><td>{u.email}</td><td><Badge tone="teal">{t.roles[u.role]}</Badge></td><td>{u.active ? t.app.yes : <Badge tone="red">{t.app.no}</Badge>}</td>
-                  <td className="w-20"><Collapsible label={<Pencil size={14} />} buttonClass="btn-ghost" className="[&[open]]:absolute [&[open]]:right-10 [&[open]]:z-20 [&[open]]:w-[640px] [&[open]>div]:bg-white [&[open]>div]:shadow-lg"><UserForm action={saveUser.bind(null, u.id)} t={t} u={u} /></Collapsible></td>
+                  <td className="w-20"><Collapsible label={<Pencil size={14} />} buttonClass="btn-ghost" className="lg:[&[open]]:absolute lg:[&[open]]:right-10 lg:[&[open]]:z-20 lg:[&[open]]:w-[640px] [&[open]>div]:bg-white [&[open]>div]:shadow-lg"><UserForm action={saveUser.bind(null, u.id)} t={t} u={u} /></Collapsible></td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         </Card>
       )}
     </>
@@ -138,12 +136,10 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
 
 type T = Awaited<ReturnType<typeof getDict>>["t"];
 
-function TemplateForm({ action, t, x }: { action: (fd: FormData) => Promise<void>; t: T; x?: { name: string; subject: string; body: string; locale: string } }) {
+function TemplateForm({ action, t, x }: { action: (fd: FormData) => Promise<void>; t: T; x?: { name: string; subject: string; body: string } }) {
   return (
     <form action={action} className="grid grid-cols-1 gap-3 md:grid-cols-4">
-      <Field label={t.template.name} className="md:col-span-2"><input name="name" required defaultValue={x?.name} className="input" /></Field>
-      <Field label={t.template.locale}><select name="locale" defaultValue={x?.locale ?? "it"} className="input"><option value="it">IT</option><option value="pt">PT</option><option value="en">EN</option></select></Field>
-      <div />
+      <Field label={t.template.name} className="md:col-span-4"><input name="name" required defaultValue={x?.name} className="input" /></Field>
       <Field label={t.template.subject} className="md:col-span-4"><input name="subject" required defaultValue={x?.subject} className="input" /></Field>
       <Field label={t.template.body} className="md:col-span-4"><textarea name="body" required rows={8} defaultValue={x?.body} className="input font-mono text-xs" /></Field>
       <div className="flex justify-end md:col-span-4"><button className="btn-primary">{t.app.save}</button></div>
