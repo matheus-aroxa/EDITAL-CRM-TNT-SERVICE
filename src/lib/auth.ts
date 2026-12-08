@@ -1,5 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { cache } from "react";
+import { db } from "./db";
 import { SESSION_COOKIE, verifySession, type SessionPayload } from "./session";
 
 export type Role = SessionPayload["role"];
@@ -29,10 +31,16 @@ export function canWrite(role: Role, area: keyof typeof WRITE | string) {
   return (WRITE[area] ?? ["ADMIN"]).includes(role);
 }
 
-export async function getSession(): Promise<SessionPayload | null> {
+// A sessão só vale enquanto o usuário existir e estiver ativo; perfil e nome vêm do banco,
+// então desativar um usuário ou mudar o perfil vale na hora, sem esperar as 12 horas do cookie (DEF-22).
+export const getSession = cache(async (): Promise<SessionPayload | null> => {
   const store = await cookies();
-  return verifySession(store.get(SESSION_COOKIE)?.value);
-}
+  const token = await verifySession(store.get(SESSION_COOKIE)?.value);
+  if (!token) return null;
+  const user = await db.user.findUnique({ where: { id: token.userId }, select: { id: true, role: true, name: true, active: true } });
+  if (!user || !user.active) return null;
+  return { userId: user.id, role: user.role, name: user.name };
+});
 
 export async function requireSession(): Promise<SessionPayload> {
   const s = await getSession();
