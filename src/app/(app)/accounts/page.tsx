@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Plus, Download } from "lucide-react";
-import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
+import { accountWhere } from "@/lib/filters";
 import { getDict } from "@/i18n";
 import { requireSession, canWrite } from "@/lib/auth";
 import { lookupOptions, lookupLabel } from "@/lib/lookups";
@@ -13,18 +13,7 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
   const s = await requireSession();
   const { t, locale } = await getDict();
 
-  const where: Prisma.AccountWhereInput = {};
-  if (sp.type) where.type = sp.type as Prisma.AccountWhereInput["type"];
-  if (sp.sector) where.sectorId = sp.sector;
-  if (sp.channel) where.channelId = sp.channel;
-  if (sp.q) {
-    where.OR = [
-      { name: { contains: sp.q, mode: "insensitive" } },
-      { city: { contains: sp.q, mode: "insensitive" } },
-      { vatNumber: { contains: sp.q, mode: "insensitive" } },
-      { contacts: { some: { OR: [{ firstName: { contains: sp.q, mode: "insensitive" } }, { lastName: { contains: sp.q, mode: "insensitive" } }, { email: { contains: sp.q, mode: "insensitive" } }] } } },
-    ];
-  }
+  const where = accountWhere(sp);
 
   const [rows, sectors, channels] = await Promise.all([
     db.account.findMany({
@@ -51,14 +40,12 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
         )}
       </PageHeader>
 
-      <form className="card mb-4 grid grid-cols-2 gap-3 p-3 md:grid-cols-5">
-        <input name="q" defaultValue={sp.q} placeholder={`${t.app.search}...`} className="input md:col-span-2" />
+      <form className="card mb-4 filter-bar">
+        <input name="q" defaultValue={sp.q} placeholder={`${t.app.search}...`} className="input filter-wide" />
         <Select name="type" defaultValue={sp.type} emptyLabel={`${t.account.type}: ${t.app.all}`} options={(["PROSPECT", "CUSTOMER", "PARTNER"] as const).map((v) => ({ value: v, label: t.accountType[v] }))} />
         <Select name="sector" defaultValue={sp.sector} emptyLabel={`${t.account.sector}: ${t.app.all}`} options={sectors} />
-        <div className="flex gap-2">
-          <Select name="channel" defaultValue={sp.channel} emptyLabel={`${t.account.channel}: ${t.app.all}`} options={channels} />
-          <button className="btn-secondary">{t.app.filter}</button>
-        </div>
+        <Select name="channel" defaultValue={sp.channel} emptyLabel={`${t.account.channel}: ${t.app.all}`} options={channels} />
+        <button className="btn-secondary">{t.app.filter}</button>
       </form>
 
       <div className="card overflow-x-auto">

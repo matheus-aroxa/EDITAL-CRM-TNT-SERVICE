@@ -9,7 +9,7 @@ export function PageHeader({ title, subtitle, children }: { title: React.ReactNo
         <h1 className="page-title">{title}</h1>
         {subtitle && <div className="mt-1 text-sm text-slate-500">{subtitle}</div>}
       </div>
-      <div className="no-print flex flex-wrap items-center gap-2">{children}</div>
+      <div className="no-print flex w-full flex-wrap items-center gap-2 sm:w-auto [&>*]:flex-1 sm:[&>*]:flex-none">{children}</div>
     </div>
   );
 }
@@ -79,14 +79,7 @@ export const quoteTone: Record<string, Tone> = { DRAFT: "gray", SENT: "blue", AC
 export const activityTone: Record<string, Tone> = { PLANNED: "blue", DONE: "green", CANCELLED: "gray" };
 
 /** Bloco recolhível usado para formulários inline (novo/editar) sem precisar de outra página */
-export function Collapsible({ label, children, className, buttonClass = "btn-secondary" }: { label: React.ReactNode; children: React.ReactNode; className?: string; buttonClass?: string }) {
-  return (
-    <details className={clsx("group", className)}>
-      <summary className={clsx(buttonClass, "list-none [&::-webkit-details-marker]:hidden")}>{label}</summary>
-      <div className="mt-3 rounded-xl border border-line bg-canvas p-4">{children}</div>
-    </details>
-  );
-}
+export { default as Collapsible } from "./collapsible";
 
 export function LinkButton({ href, children, variant = "secondary" }: { href: string; children: React.ReactNode; variant?: "primary" | "secondary" | "ghost" }) {
   return (

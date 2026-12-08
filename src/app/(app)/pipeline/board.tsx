@@ -6,19 +6,23 @@ import clsx from "clsx";
 import { moveStage } from "@/actions/opportunities";
 
 type Card = { id: string; code: number; title: string; account: string; value: number; priority: string; owner: string | null; days: number; stage: string };
-type Props = { cards: Card[]; stages: string[]; stageLabels: Record<string, string>; priorityLabels: Record<string, string>; lostPrompt: string; canEdit: boolean; locale: string };
+type Props = { cards: Card[]; stages: string[]; stageLabels: Record<string, string>; priorityLabels: Record<string, string>; lostPrompt: string; moveLabel: string; canEdit: boolean; locale: string };
 
 const prioColor: Record<string, string> = { LOW: "border-l-slate-300", MEDIUM: "border-l-sky-400", HIGH: "border-l-amber-400", URGENT: "border-l-red-500" };
 
 // Quadro kanban: arrastar um cartão muda a fase (com atualização otimista, a tela não espera o servidor)
-export default function Board({ cards, stages, stageLabels, priorityLabels, lostPrompt, canEdit, locale }: Props) {
+export default function Board({ cards, stages, stageLabels, priorityLabels, lostPrompt, moveLabel, canEdit, locale }: Props) {
   const [pending, start] = useTransition();
   const [optimistic, setOptimistic] = useOptimistic(cards, (state, m: { id: string; stage: string }) => state.map((c) => (c.id === m.id ? { ...c, stage: m.stage, days: 0 } : c)));
   const fmt = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 
   function drop(e: React.DragEvent, stage: string) {
     e.preventDefault();
-    const id = e.dataTransfer.getData("text/plain");
+    move(e.dataTransfer.getData("text/plain"), stage);
+  }
+
+  // usado pelo arrasto (computador) e pelo seletor de fase do cartão (celular, onde o arrasto não funciona: DEF-06)
+  function move(id: string, stage: string) {
     const card = optimistic.find((c) => c.id === id);
     if (!card || card.stage === stage) return;
     let reason: string | null = null;
@@ -62,6 +66,16 @@ export default function Board({ cards, stages, stageLabels, priorityLabels, lost
                     <span className="font-bold text-ink">{fmt.format(c.value)}</span>
                     <span className={clsx("text-slate-400", c.days > 14 && !["WON", "LOST"].includes(c.stage) && "font-medium text-amber-600")}>{c.days} d{c.owner ? ` · ${c.owner.split(" ")[0]}` : ""}</span>
                   </div>
+                  {canEdit && (
+                    <select
+                      aria-label={moveLabel}
+                      value={c.stage}
+                      onChange={(e) => move(c.id, e.target.value)}
+                      className="input mt-2 py-1 text-xs lg:hidden"
+                    >
+                      {stages.map((st) => <option key={st} value={st}>{stageLabels[st]}</option>)}
+                    </select>
+                  )}
                 </div>
               ))}
             </div>

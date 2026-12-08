@@ -21,6 +21,7 @@ export default async function QuotePage({ params }: { params: Promise<{ id: stri
   if (!q) notFound();
   const can = canWrite(s.role, "quotes");
   const editable = can && q.status === "DRAFT";
+  const isLatest = q.opportunity.quotes[0]?.id === q.id;
 
   return (
     <>
@@ -36,8 +37,8 @@ export default async function QuotePage({ params }: { params: Promise<{ id: stri
             <form action={setQuoteStatus.bind(null, q.id, "REJECTED")}><button className="btn-danger"><X size={15} /> {t.quote.markRejected}</button></form>
           </>
         )}
-        {can && <form action={createQuoteVersion.bind(null, q.opportunityId)}><button className="btn-secondary"><Copy size={15} /> {t.quote.newVersion}</button></form>}
-        {can && <form action={deleteQuote.bind(null, q.id)}><ConfirmButton message={t.app.confirmDelete}><Trash2 size={15} /></ConfirmButton></form>}
+        {can && isLatest && <form action={createQuoteVersion.bind(null, q.opportunityId)}><ConfirmButton message={t.quote.confirmNewVersion} className="btn-secondary"><Copy size={15} /> {t.quote.newVersion}</ConfirmButton></form>}
+        {can && isLatest && <form action={deleteQuote.bind(null, q.id)}><ConfirmButton message={t.app.confirmDelete}><Trash2 size={15} /></ConfirmButton></form>}
       </PageHeader>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-4">

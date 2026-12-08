@@ -67,9 +67,9 @@ export default async function AccountPage({ params, searchParams }: { params: Pr
         )}
       </PageHeader>
 
-      <nav className="no-print mb-4 flex flex-wrap gap-1 border-b border-slate-200">
+      <nav className="no-print mb-4 flex gap-1 overflow-x-auto whitespace-nowrap border-b border-slate-200 [scrollbar-width:none]">
         {TABS.map((k) => (
-          <Link key={k} href={`/accounts/${a.id}?tab=${k}`} className={clsx("-mb-px border-b-2 px-3 py-2 text-sm", tab === k ? "border-brand-600 font-medium text-brand-700" : "border-transparent text-slate-500 hover:text-slate-800")}>
+          <Link key={k} href={`/accounts/${a.id}?tab=${k}`} className={clsx("-mb-px shrink-0 border-b-2 px-3 py-2 text-sm", tab === k ? "border-brand-600 font-medium text-brand-700" : "border-transparent text-slate-500 hover:text-slate-800")}>
             {tabLabel[k]}
           </Link>
         ))}
@@ -213,7 +213,7 @@ export default async function AccountPage({ params, searchParams }: { params: Pr
                     <td className="w-40">
                       {canWrite(s.role, "contacts") && (
                         <div className="flex justify-end gap-1">
-                          <Collapsible label={<Pencil size={14} />} buttonClass="btn-ghost" className="lg:[&[open]]:absolute lg:[&[open]]:right-10 lg:[&[open]]:z-20 lg:[&[open]]:w-[640px] [&[open]>div]:bg-white [&[open]>div]:shadow-lg">
+                          <Collapsible label={<Pencil size={14} />} buttonClass="btn-ghost" modal>
                             <ContactForm action={saveContact.bind(null, a.id, c.id)} t={t} c={c} />
                           </Collapsible>
                           <form action={deleteContact.bind(null, a.id, c.id)}><ConfirmButton message={t.app.confirmDelete} className="btn-ghost text-red-600"><Trash2 size={14} /></ConfirmButton></form>
@@ -254,14 +254,10 @@ export default async function AccountPage({ params, searchParams }: { params: Pr
                         {(site.latitude !== null || site.address) && (
                           <a className="btn-ghost" target="_blank" title="Maps" href={site.latitude !== null ? `https://www.google.com/maps?q=${site.latitude},${site.longitude}` : `https://www.google.com/maps/search/${encodeURIComponent([site.address, site.city].filter(Boolean).join(", "))}`}><MapPin size={14} /></a>
                         )}
+                        {canWrite(s.role, "sites") && <Collapsible modal title={site.name} label={<Pencil size={14} />} buttonClass="btn-ghost"><SiteForm action={saveSite.bind(null, a.id, site.id)} t={t} siteTypes={siteTypes} site={site} /></Collapsible>}
                         {canWrite(s.role, "sites") && <form action={deleteSite.bind(null, a.id, site.id)}><ConfirmButton message={t.app.confirmDelete} className="btn-ghost text-red-600"><Trash2 size={14} /></ConfirmButton></form>}
                       </div>
                     </div>
-                    {canWrite(s.role, "sites") && (
-                      <Collapsible label={<><Pencil size={12} /> {t.app.edit}</>} buttonClass="btn-ghost text-xs mt-2">
-                        <SiteForm action={saveSite.bind(null, a.id, site.id)} t={t} siteTypes={siteTypes} site={site} />
-                      </Collapsible>
-                    )}
                   </div>
                 ))}
               </div>
@@ -290,7 +286,7 @@ export default async function AccountPage({ params, searchParams }: { params: Pr
                       <td className="w-24">
                         {canWrite(s.role, "assets") && (
                           <div className="flex justify-end gap-1">
-                            <Collapsible label={<Pencil size={14} />} buttonClass="btn-ghost" className="lg:[&[open]]:absolute lg:[&[open]]:right-10 lg:[&[open]]:z-20 lg:[&[open]]:w-[640px] [&[open]>div]:bg-white [&[open]>div]:shadow-lg">
+                            <Collapsible label={<Pencil size={14} />} buttonClass="btn-ghost" modal>
                               <AssetForm action={saveAsset.bind(null, a.id, x.id)} t={t} sites={a.sites} asset={x} />
                             </Collapsible>
                             <form action={deleteAsset.bind(null, a.id, x.id)}><ConfirmButton message={t.app.confirmDelete} className="btn-ghost text-red-600"><Trash2 size={14} /></ConfirmButton></form>

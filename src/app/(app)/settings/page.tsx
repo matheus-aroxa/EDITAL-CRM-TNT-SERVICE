@@ -4,10 +4,11 @@ import { Plus, Pencil, Trash2 } from "lucide-react";
 import { db } from "@/lib/db";
 import { getDict } from "@/i18n";
 import { requireSession, canWrite } from "@/lib/auth";
-import { saveLookup, saveUser, saveEmailTemplate, deleteEmailTemplate } from "@/actions/settings";
+import { saveLookup, saveParameters, saveUser, saveEmailTemplate, deleteEmailTemplate } from "@/actions/settings";
 import { saveChecklistTemplate, deleteChecklistTemplate } from "@/actions/checklists";
 import { PageHeader, Card, Badge, Collapsible, Field, Empty } from "@/components/ui";
 import ConfirmButton from "@/components/confirm-button";
+import { getFollowUpDays } from "@/lib/settings";
 
 const KINDS = ["SECTOR", "NEED", "CHANNEL", "REQUEST_CATEGORY", "SITE_TYPE"] as const;
 const ROLES = ["ADMIN", "SALES", "TECHNICIAN", "VIEWER"] as const;
@@ -20,6 +21,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     ["templates", t.nav.templates, true],
     ["checklists", t.nav.checklists, true],
     ["users", t.nav.users, canWrite(s.role, "users")],
+    ["parameters", t.settings.parameters, canWrite(s.role, "settings")],
   ] as const;
   const visible = tabs.filter((x) => x[2]);
   const wanted = (await searchParams).tab;
@@ -29,8 +31,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   return (
     <>
       <PageHeader title={t.nav.settings} />
-      <nav className="mb-4 flex gap-1 border-b border-slate-200">
-        {visible.map(([k, l]) => <Link key={k} href={`?tab=${k}`} className={clsx("-mb-px border-b-2 px-3 py-2 text-sm", tab === k ? "border-brand-600 font-medium text-brand-700" : "border-transparent text-slate-500 hover:text-slate-800")}>{l}</Link>)}
+      <nav className="mb-4 flex gap-1 overflow-x-auto whitespace-nowrap border-b border-slate-200 [scrollbar-width:none]">
+        {visible.map(([k, l]) => <Link key={k} href={`?tab=${k}`} className={clsx("-mb-px shrink-0 border-b-2 px-3 py-2 text-sm", tab === k ? "border-brand-600 font-medium text-brand-700" : "border-transparent text-slate-500 hover:text-slate-800")}>{l}</Link>)}
       </nav>
 
       {tab === "lookups" && (
@@ -79,9 +81,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
                   <li key={x.id} className="py-3">
                     <div className="flex items-start justify-between gap-2">
                       <div><div className="font-medium">{x.name}</div><div className="text-sm text-slate-500">{x.subject}</div></div>
-                      {canTpl && <form action={deleteEmailTemplate.bind(null, x.id)}><ConfirmButton message={t.app.confirmDelete} className="btn-ghost text-red-600"><Trash2 size={14} /></ConfirmButton></form>}
+                      {canTpl && <div className="flex gap-1"><Collapsible modal title={x.name} label={<Pencil size={14} />} buttonClass="btn-ghost"><TemplateForm action={saveEmailTemplate.bind(null, x.id)} t={t} x={x} /></Collapsible><form action={deleteEmailTemplate.bind(null, x.id)}><ConfirmButton message={t.app.confirmDelete} className="btn-ghost text-red-600"><Trash2 size={14} /></ConfirmButton></form></div>}
                     </div>
-                    {canTpl && <Collapsible label={<><Pencil size={12} /> {t.app.edit}</>} buttonClass="btn-ghost text-xs mt-1"><TemplateForm action={saveEmailTemplate.bind(null, x.id)} t={t} x={x} /></Collapsible>}
                   </li>
                 ))}
               </ul>
@@ -103,14 +104,26 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
               <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                 {rows.map((x) => (
                   <div key={x.id} className="rounded-lg border border-slate-200 p-3">
-                    <div className="flex justify-between"><div className="font-medium">{x.name}</div>{canTpl && <form action={deleteChecklistTemplate.bind(null, x.id)}><ConfirmButton message={t.app.confirmDelete} className="btn-ghost text-red-600"><Trash2 size={13} /></ConfirmButton></form>}</div>
+                    <div className="flex justify-between"><div className="font-medium">{x.name}</div>{canTpl && <div className="flex gap-1"><Collapsible modal title={x.name} label={<Pencil size={13} />} buttonClass="btn-ghost"><ChecklistForm action={saveChecklistTemplate.bind(null, x.id)} t={t} x={x} /></Collapsible><form action={deleteChecklistTemplate.bind(null, x.id)}><ConfirmButton message={t.app.confirmDelete} className="btn-ghost text-red-600"><Trash2 size={13} /></ConfirmButton></form></div>}</div>
                     <ul className="mt-1 list-inside list-disc text-sm text-slate-600">{x.items.map((i) => <li key={i}>{i}</li>)}</ul>
-                    {canTpl && <Collapsible label={<><Pencil size={12} /> {t.app.edit}</>} buttonClass="btn-ghost text-xs mt-1"><ChecklistForm action={saveChecklistTemplate.bind(null, x.id)} t={t} x={x} /></Collapsible>}
                   </div>
                 ))}
               </div>
             );
           })()}
+        </Card>
+      )}
+
+      {tab === "parameters" && (
+        <Card title={t.settings.parameters}>
+          <form action={saveParameters} className="flex max-w-md flex-col gap-3">
+            <label>
+              <span className="label">{t.settings.followUpDays}</span>
+              <input name="followUpDays" type="number" min={1} max={365} required defaultValue={await getFollowUpDays()} className="input w-32" />
+              <span className="mt-1 block text-xs text-slate-500">{t.settings.followUpDaysHelp}</span>
+            </label>
+            <div><button className="btn-primary">{t.app.save}</button></div>
+          </form>
         </Card>
       )}
 
@@ -123,7 +136,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
               {(await db.user.findMany({ orderBy: { name: "asc" } })).map((u) => (
                 <tr key={u.id}>
                   <td className="font-medium">{u.name}</td><td>{u.email}</td><td><Badge tone="teal">{t.roles[u.role]}</Badge></td><td>{u.active ? t.app.yes : <Badge tone="red">{t.app.no}</Badge>}</td>
-                  <td className="w-20"><Collapsible label={<Pencil size={14} />} buttonClass="btn-ghost" className="lg:[&[open]]:absolute lg:[&[open]]:right-10 lg:[&[open]]:z-20 lg:[&[open]]:w-[640px] [&[open]>div]:bg-white [&[open]>div]:shadow-lg"><UserForm action={saveUser.bind(null, u.id)} t={t} u={u} /></Collapsible></td>
+                  <td className="w-20"><Collapsible label={<Pencil size={14} />} buttonClass="btn-ghost" modal><UserForm action={saveUser.bind(null, u.id)} t={t} u={u} /></Collapsible></td>
                 </tr>
               ))}
             </tbody>

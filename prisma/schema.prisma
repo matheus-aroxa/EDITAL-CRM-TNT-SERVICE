@@ -582,3 +582,10 @@ model AuditLog {
   @@index([entity, entityId])
   @@index([createdAt])
 }
+
+// Parâmetros do sistema editáveis pelo Administrador (DEF-11)
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @default(now()) @updatedAt
+}

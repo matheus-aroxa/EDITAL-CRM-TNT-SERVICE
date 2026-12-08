@@ -40,6 +40,7 @@ export default async function OpportunityPage({ params, searchParams }: { params
     },
   });
   if (!o) notFound();
+  const userName = new Map((await db.user.findMany({ select: { id: true, name: true } })).map((u) => [u.id, u.name]));
   const can = canWrite(s.role, "opportunities");
   const currentIdx = FLOW.indexOf(o.stage as (typeof FLOW)[number]);
   const daysInStage = Math.floor((Date.now() - o.stageChangedAt.getTime()) / 86400000);
@@ -57,7 +58,7 @@ export default async function OpportunityPage({ params, searchParams }: { params
 
       {/* Barra de fases do funil: clique avança/retrocede; "Perdido" pede motivo */}
       <div className="card no-print mb-4 p-3">
-        <div className="flex flex-wrap items-center gap-1">
+        <div className="grid grid-cols-2 gap-1 sm:flex sm:flex-wrap sm:items-start">
           {FLOW.map((st, i) => (
             <form key={st} action={moveStageForm.bind(null, o.id)} className="flex-1">
               <input type="hidden" name="stage" value={st} />
@@ -68,12 +69,12 @@ export default async function OpportunityPage({ params, searchParams }: { params
                   o.stage === st ? (st === "WON" ? "bg-emerald-600 text-white" : "bg-brand-600 text-white") : i < currentIdx && o.stage !== "LOST" ? "bg-brand-100 text-brand-700 hover:bg-brand-200" : "bg-slate-100 text-slate-500 hover:bg-slate-200",
                 )}
               >
-                {i < currentIdx && o.stage !== "LOST" && <Check size={12} />} {t.stage[st]}
+                {i < currentIdx && o.stage !== "LOST" && <Check size={12} />} <span className="sm:hidden">{i + 1}.</span> {t.stage[st]}
               </button>
             </form>
           ))}
           {can && (
-            <Collapsible label={t.stage.LOST} buttonClass={clsx("btn text-xs", o.stage === "LOST" ? "bg-red-600 text-white" : "bg-red-50 text-red-700 hover:bg-red-100")}>
+            <Collapsible className="col-span-2 sm:col-auto [&>button]:w-full sm:[&>button]:w-auto" label={t.stage.LOST} buttonClass={clsx("btn text-xs", o.stage === "LOST" ? "bg-red-600 text-white" : "bg-red-50 text-red-700 hover:bg-red-100")}>
               <form action={moveStageForm.bind(null, o.id)} className="flex w-full max-w-xs gap-2">
                 <input type="hidden" name="stage" value="LOST" />
                 <input name="lostReason" required placeholder={t.opportunity.lostReason} defaultValue={o.lostReason ?? ""} className="input" />
@@ -85,9 +86,9 @@ export default async function OpportunityPage({ params, searchParams }: { params
         {o.stage === "LOST" && o.lostReason && <p className="mt-2 text-sm text-red-700">{t.opportunity.lostReason}: {o.lostReason}</p>}
       </div>
 
-      <nav className="no-print mb-4 flex flex-wrap gap-1 border-b border-slate-200">
+      <nav className="no-print mb-4 flex gap-1 overflow-x-auto whitespace-nowrap border-b border-slate-200 [scrollbar-width:none]">
         {TABS.map((k) => (
-          <Link key={k} href={`${path}?tab=${k}`} className={clsx("-mb-px border-b-2 px-3 py-2 text-sm", tab === k ? "border-brand-600 font-medium text-brand-700" : "border-transparent text-slate-500 hover:text-slate-800")}>
+          <Link key={k} href={`${path}?tab=${k}`} className={clsx("-mb-px shrink-0 border-b-2 px-3 py-2 text-sm", tab === k ? "border-brand-600 font-medium text-brand-700" : "border-transparent text-slate-500 hover:text-slate-800")}>
             {{ overview: t.app.details, timeline: t.account.timeline, documents: `${t.document.title} (${o._count.documents})`, communications: `${t.communication.title} (${o._count.communications})` }[k]}
           </Link>
         ))}
@@ -112,14 +113,14 @@ export default async function OpportunityPage({ params, searchParams }: { params
             <Card title={t.opportunity.history}>
               <ol className="space-y-1.5 text-sm">
                 {o.stageHistory.map((h) => (
-                  <li key={h.id} className="flex justify-between gap-2"><Badge tone={stageTone[h.toStage]}>{t.stage[h.toStage]}</Badge><span className="text-xs text-slate-400">{dateTime(h.changedAt)}</span></li>
+                  <li key={h.id} className="flex justify-between gap-2"><Badge tone={stageTone[h.toStage]}>{t.stage[h.toStage]}</Badge><span className="text-right text-xs text-slate-400">{dateTime(h.changedAt)}{h.changedById && userName.get(h.changedById) ? ` · ${userName.get(h.changedById)}` : ""}</span></li>
                 ))}
               </ol>
             </Card>
           </div>
 
           <div className="space-y-4 lg:col-span-2">
-            <Card title={t.opportunity.quotes} actions={canWrite(s.role, "quotes") && <form action={createQuoteVersion.bind(null, o.id)}><button className="btn-primary"><Plus size={14} /> {o.quotes.length ? t.quote.newVersion : t.quote.new}</button></form>} bodyClass="p-0 overflow-x-auto">
+            <Card title={t.opportunity.quotes} actions={canWrite(s.role, "quotes") && <form action={createQuoteVersion.bind(null, o.id)}>{o.quotes.length ? <ConfirmButton message={t.quote.confirmNewVersion} className="btn-primary"><Plus size={14} /> {t.quote.newVersion}</ConfirmButton> : <button className="btn-primary"><Plus size={14} /> {t.quote.new}</button>}</form>} bodyClass="p-0 overflow-x-auto">
               {o.quotes.length === 0 ? <Empty>{t.app.noData}</Empty> : (
                 <table className="table">
                   <thead><tr><th>{t.quote.number}</th><th>{t.quote.version}</th><th>{t.quote.status}</th><th className="text-right">{t.quote.total}</th><th>{t.quote.validUntil}</th></tr></thead>

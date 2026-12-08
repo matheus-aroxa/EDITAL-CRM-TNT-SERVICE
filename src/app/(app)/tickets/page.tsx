@@ -34,8 +34,8 @@ export default async function TicketsPage({ searchParams }: { searchParams: Prom
         <a href="/api/export/tickets" className="btn-secondary"><Download size={15} /> CSV</a>
         {canWrite(s.role, "tickets") && <Link href="/tickets/new" className="btn-primary"><Plus size={15} /> {t.ticket.new}</Link>}
       </PageHeader>
-      <form className="card mb-4 grid grid-cols-2 gap-3 p-3 md:grid-cols-6">
-        <input name="q" defaultValue={sp.q} placeholder={`${t.app.search}...`} className="input md:col-span-2" />
+      <form className="card mb-4 filter-bar">
+        <input name="q" defaultValue={sp.q} placeholder={`${t.app.search}...`} className="input filter-wide" />
         <select name="status" defaultValue={sp.status ?? ""} className="input">
           <option value="">{t.dashboard.openTickets}</option>
           <option value="all">{t.ticket.status}: {t.app.all}</option>
@@ -43,7 +43,8 @@ export default async function TicketsPage({ searchParams }: { searchParams: Prom
         </select>
         <Select name="type" defaultValue={sp.type} emptyLabel={`${t.ticket.type}: ${t.app.all}`} options={enumOptions(TICKET_TYPES, t.ticketType)} />
         <Select name="priority" defaultValue={sp.priority} emptyLabel={`${t.ticket.priority}: ${t.app.all}`} options={enumOptions(PRIORITIES, t.priority)} />
-        <div className="flex gap-2"><Select name="user" defaultValue={sp.user} emptyLabel={`${t.activity.assignedTo}: ${t.app.all}`} options={users} /><button className="btn-secondary">{t.app.filter}</button></div>
+        <Select name="user" defaultValue={sp.user} emptyLabel={`${t.activity.assignedTo}: ${t.app.all}`} options={users} />
+        <button className="btn-secondary">{t.app.filter}</button>
       </form>
       <div className="card overflow-x-auto">
         <table className="table">

@@ -34,7 +34,7 @@ export default async function PipelinePage({ searchParams }: { searchParams: Pro
         </form>
         {canWrite(s.role, "opportunities") && <LinkButton href="/opportunities/new" variant="primary"><Plus size={15} /> {t.opportunity.new}</LinkButton>}
       </PageHeader>
-      <Board cards={cards} stages={[...STAGES]} stageLabels={t.stage} priorityLabels={t.priority} lostPrompt={t.opportunity.lostReason} canEdit={canWrite(s.role, "opportunities")} locale={locale} />
+      <Board cards={cards} stages={[...STAGES]} stageLabels={t.stage} priorityLabels={t.priority} lostPrompt={t.opportunity.lostReason} moveLabel={t.opportunity.stage} canEdit={canWrite(s.role, "opportunities")} locale={locale} />
     </>
   );
 }

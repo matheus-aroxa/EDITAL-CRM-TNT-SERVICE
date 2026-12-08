@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { getDict } from "@/i18n";
 import { requireSession, canWrite } from "@/lib/auth";
 import { bytes, date } from "@/lib/format";
+import FileInput from "./file-input";
 import { uploadDocument, deleteDocument } from "@/actions/documents";
 import { Empty, Collapsible, Badge } from "./ui";
 import ConfirmButton from "./confirm-button";
@@ -31,7 +32,7 @@ export default async function DocumentsPanel({ accountId, opportunityId, ticketI
             {ticketId && <input type="hidden" name="ticketId" value={ticketId} />}
             <div className="min-w-60 flex-1">
               <label className="label">{t.document.name} ({t.document.maxSize})</label>
-              <input type="file" name="file" required className="input" />
+              <FileInput name="file" maxBytes={5 * 1024 * 1024} tooLargeMessage={t.document.tooLarge} />
             </div>
             <div>
               <label className="label">{t.document.category}</label>

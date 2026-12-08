@@ -32,10 +32,10 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <PageHeader title={t.nav.audit} subtitle={`${total}`} />
-      <form className="card mb-4 flex flex-wrap gap-2 p-3">
-        <div className="w-48"><Select name="user" defaultValue={sp.user} emptyLabel={`${t.audit.who}: ${t.app.all}`} options={users} /></div>
-        <div className="w-40"><Select name="action" defaultValue={sp.action} emptyLabel={`${t.audit.action}: ${t.app.all}`} options={Object.keys(actionTone).map((a) => ({ value: a, label: a }))} /></div>
-        <div className="w-48"><Select name="entity" defaultValue={sp.entity} emptyLabel={`${t.audit.entity}: ${t.app.all}`} options={entities.map((e) => ({ value: e.entity, label: e.entity }))} /></div>
+      <form className="card mb-4 filter-bar">
+        <Select name="user" defaultValue={sp.user} emptyLabel={`${t.audit.who}: ${t.app.all}`} options={users} />
+        <Select name="action" defaultValue={sp.action} emptyLabel={`${t.audit.action}: ${t.app.all}`} options={Object.keys(actionTone).map((a) => ({ value: a, label: a }))} />
+        <Select name="entity" defaultValue={sp.entity} emptyLabel={`${t.audit.entity}: ${t.app.all}`} options={entities.map((e) => ({ value: e.entity, label: e.entity }))} />
         <button className="btn-secondary">{t.app.filter}</button>
       </form>
       <div className="card overflow-x-auto">

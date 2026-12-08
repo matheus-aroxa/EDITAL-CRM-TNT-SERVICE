@@ -61,19 +61,19 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
         {canWrite(s.role, "activities") && <Link href="/agenda/new" className="btn-primary"><Plus size={15} /> {t.activity.new}</Link>}
       </PageHeader>
 
-      <form className="card mb-4 flex flex-wrap items-center gap-2 p-3">
+      <form className="card mb-4 filter-bar">
         <input type="hidden" name="view" value={view} />
         {view === "week" && (
-          <div className="mr-2 flex items-center gap-1">
+          <div className="filter-fixed flex items-center gap-1">
             <Link href={keep({ w: offset - 1 })} className="btn-secondary px-2"><ChevronLeft size={15} /></Link>
             <Link href={keep({ w: 0 })} className="btn-secondary">{t.activity.today}</Link>
             <Link href={keep({ w: offset + 1 })} className="btn-secondary px-2"><ChevronRight size={15} /></Link>
             <input type="hidden" name="w" value={offset} />
           </div>
         )}
-        <div className="w-48"><Select name="user" defaultValue={sp.user} emptyLabel={`${t.activity.assignedTo}: ${t.app.all}`} options={users} /></div>
-        <div className="w-44"><Select name="type" defaultValue={sp.type} emptyLabel={`${t.activity.type}: ${t.app.all}`} options={enumOptions(ACTIVITY_TYPES, t.activityType)} /></div>
-        <div className="w-44"><Select name="status" defaultValue={sp.status} emptyLabel={`${t.activity.status}: ${t.app.all}`} options={enumOptions(ACTIVITY_STATUSES, t.activityStatus)} /></div>
+        <Select name="user" defaultValue={sp.user} emptyLabel={`${t.activity.assignedTo}: ${t.app.all}`} options={users} />
+        <Select name="type" defaultValue={sp.type} emptyLabel={`${t.activity.type}: ${t.app.all}`} options={enumOptions(ACTIVITY_TYPES, t.activityType)} />
+        <Select name="status" defaultValue={sp.status} emptyLabel={`${t.activity.status}: ${t.app.all}`} options={enumOptions(ACTIVITY_STATUSES, t.activityStatus)} />
         <button className="btn-secondary">{t.app.filter}</button>
       </form>
 

@@ -77,7 +77,17 @@ export async function setQuoteStatus(id: string, status: "SENT" | "ACCEPTED" | "
 
 export async function deleteQuote(id: string) {
   const s = await requireWrite("quotes");
-  const q = await db.quote.delete({ where: { id } });
+  const target = await db.quote.findUniqueOrThrow({ where: { id } });
+  const latest = await db.quote.findFirst({ where: { opportunityId: target.opportunityId }, orderBy: { version: "desc" } });
+  // só a versão mais recente pode ser excluída, para não abrir buracos no histórico (DEF-09)
+  if (latest && latest.id !== id) throw new Error("Si può eliminare solo l'ultima versione dell'offerta");
+  const q = await db.$transaction(async (tx) => {
+    const deleted = await tx.quote.delete({ where: { id } });
+    // a versão anterior volta ao estado que tinha antes de ser substituída: Inviata se já tinha sido enviada, senão Bozza
+    const prev = await tx.quote.findFirst({ where: { opportunityId: deleted.opportunityId, status: "SUPERSEDED" }, orderBy: { version: "desc" } });
+    if (prev) await tx.quote.update({ where: { id: prev.id }, data: { status: prev.sentAt ? "SENT" : "DRAFT" } });
+    return deleted;
+  });
   await audit(s.userId, "DELETE", "Quote", id);
   redirect(`/opportunities/${q.opportunityId}`);
 }

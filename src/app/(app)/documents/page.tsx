@@ -24,9 +24,9 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
   return (
     <>
       <PageHeader title={t.document.title} subtitle={`${docs.length}`} />
-      <form className="card mb-4 flex flex-wrap gap-2 p-3">
-        <input name="q" defaultValue={sp.q} placeholder={`${t.app.search}...`} className="input max-w-sm" />
-        <select name="category" defaultValue={sp.category ?? ""} className="input max-w-xs"><option value="">{t.document.category}: {t.app.all}</option>{CATS.map((c) => <option key={c} value={c}>{t.docCategory[c]}</option>)}</select>
+      <form className="card mb-4 filter-bar">
+        <input name="q" defaultValue={sp.q} placeholder={`${t.app.search}...`} className="input filter-wide" />
+        <select name="category" defaultValue={sp.category ?? ""} className="input"><option value="">{t.document.category}: {t.app.all}</option>{CATS.map((c) => <option key={c} value={c}>{t.docCategory[c]}</option>)}</select>
         <button className="btn-secondary">{t.app.filter}</button>
       </form>
       <div className="card overflow-x-auto">

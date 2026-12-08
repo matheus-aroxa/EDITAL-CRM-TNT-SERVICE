@@ -57,20 +57,19 @@ export default async function DeadlinesPage({ searchParams }: { searchParams: Pr
     <>
       <PageHeader title={t.deadline.title}>
         <a href="/api/export/deadlines" className="btn-secondary"><Download size={15} /> CSV</a>
+        {can && (
+          <Collapsible modal defaultOpen={sp.new === "1"} title={t.deadline.new} label={<><Plus size={15} /> {t.deadline.new}</>} buttonClass="btn-primary">
+            <DeadlineForm action={saveDeadline.bind(null, null)} t={t} users={users} accounts={accounts} accountId={sp.accountId} />
+          </Collapsible>
+        )}
       </PageHeader>
-      {can && (
-        <details open={sp.new === "1"} className="mb-4">
-          <summary className="btn-primary list-none [&::-webkit-details-marker]:hidden"><Plus size={15} /> {t.deadline.new}</summary>
-          <div className="card mt-3 p-4"><DeadlineForm action={saveDeadline.bind(null, null)} t={t} users={users} accounts={accounts} accountId={sp.accountId} /></div>
-        </details>
-      )}
-      <form className="card mb-4 flex flex-wrap items-center gap-2 p-3">
-        <div className="flex rounded-md border border-slate-300 bg-white p-0.5 text-sm">
+      <form className="card mb-4 filter-bar">
+        <div className="filter-fixed flex rounded-md border border-slate-300 bg-white p-0.5 text-sm">
           {tabs.map(([k, l]) => <Link key={k} href={`?show=${k}`} className={clsx("rounded px-3 py-1", show === k ? "bg-brand-600 text-white" : "text-slate-600")}>{l}</Link>)}
         </div>
         <input type="hidden" name="show" value={show} />
-        <div className="w-48"><Select name="type" defaultValue={sp.type} emptyLabel={`${t.deadline.type}: ${t.app.all}`} options={enumOptions(DEADLINE_TYPES, t.deadlineType)} /></div>
-        <div className="w-48"><Select name="user" defaultValue={sp.user} emptyLabel={`${t.activity.assignedTo}: ${t.app.all}`} options={users} /></div>
+        <Select name="type" defaultValue={sp.type} emptyLabel={`${t.deadline.type}: ${t.app.all}`} options={enumOptions(DEADLINE_TYPES, t.deadlineType)} />
+        <Select name="user" defaultValue={sp.user} emptyLabel={`${t.activity.assignedTo}: ${t.app.all}`} options={users} />
         <button className="btn-secondary">{t.app.filter}</button>
       </form>
 
@@ -99,7 +98,7 @@ export default async function DeadlinesPage({ searchParams }: { searchParams: Pr
                     {can && (
                       <div className="flex justify-end gap-1">
                         {!d.done && <form action={completeDeadline.bind(null, d.id)}><button className="btn-ghost text-emerald-600" title={t.deadline.markDone}><Check size={15} /></button></form>}
-                        <Collapsible label={<Pencil size={14} />} buttonClass="btn-ghost" className="lg:[&[open]]:absolute lg:[&[open]]:right-10 lg:[&[open]]:z-20 lg:[&[open]]:w-[760px] [&[open]>div]:bg-white [&[open]>div]:shadow-lg">
+                        <Collapsible label={<Pencil size={14} />} buttonClass="btn-ghost" modal>
                           <DeadlineForm action={saveDeadline.bind(null, d.id)} t={t} users={users} accounts={accounts} d={d} />
                         </Collapsible>
                         <form action={deleteDeadline.bind(null, d.id)}><ConfirmButton message={t.app.confirmDelete} className="btn-ghost text-red-600"><Trash2 size={14} /></ConfirmButton></form>

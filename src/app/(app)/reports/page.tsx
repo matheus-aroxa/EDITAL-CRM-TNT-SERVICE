@@ -88,8 +88,9 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
           <div><label className="label">{t.reports.from}</label><input type="date" name="from" defaultValue={toDateInput(from)} className="input" /></div>
           <div><label className="label">{t.reports.to}</label><input type="date" name="to" defaultValue={toDateInput(to)} className="input" /></div>
           <button className="btn-secondary">{t.app.filter}</button>
+          {/* PDF na mesma linha e alinhado pela base dos campos (DEF-18) */}
+          <PrintButton label="PDF" />
         </form>
-        <PrintButton label="PDF" />
       </PageHeader>
 
       <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
@@ -114,6 +115,8 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
                   <div className="w-1/2 rounded-t bg-brand-200" style={{ height: `${(m.created / maxMonth) * 100}%` }} title={`${m.created}`} />
                   <div className="w-1/2 rounded-t bg-emerald-500" style={{ height: `${(m.won / maxMonth) * 100}%` }} title={`${m.won}`} />
                 </div>
+                {/* os números aparecem sob as barras, para o gráfico ser legível também sem cor */}
+                <div className="text-[10px] font-semibold text-slate-600">{m.created || m.won ? `${m.created}/${m.won}` : ""}</div>
                 <div className="text-[10px] text-slate-500">{m.label}</div>
               </div>
             ))}
@@ -121,6 +124,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
           <div className="mt-2 flex gap-4 text-xs text-slate-500">
             <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-brand-200" /> {t.nav.opportunities}</span>
             <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-emerald-500" /> {t.reports.won}</span>
+            <span>{t.nav.opportunities} / {t.reports.won}</span>
           </div>
         </Card>
 

@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireWrite } from "@/lib/auth";
 import { audit } from "@/lib/audit";
+import { FOLLOWUP_DAYS_KEY } from "@/lib/settings";
 import { str, req, int, bool, oneOf } from "@/lib/forms";
 
 const KINDS = ["SECTOR", "NEED", "CHANNEL", "REQUEST_CATEGORY", "SITE_TYPE"] as const;
@@ -17,6 +18,17 @@ export async function saveLookup(id: string | null, fd: FormData) {
   const data = { kind: oneOf(fd, "kind", KINDS, "SECTOR"), label: req(fd, "label"), order: int(fd, "order") ?? 0, active: id ? bool(fd, "active") : true };
   const l = id ? await db.lookup.update({ where: { id }, data }) : await db.lookup.create({ data });
   await audit(s.userId, id ? "UPDATE" : "CREATE", "Lookup", l.id);
+  revalidatePath("/settings");
+}
+
+// ── Parâmetros do sistema (DEF-11) ──
+
+export async function saveParameters(fd: FormData) {
+  const s = await requireWrite("settings");
+  const days = int(fd, "followUpDays");
+  if (!days || days < 1 || days > 365) throw new Error("Valore non valido");
+  await db.setting.upsert({ where: { key: FOLLOWUP_DAYS_KEY }, update: { value: String(days) }, create: { key: FOLLOWUP_DAYS_KEY, value: String(days) } });
+  await audit(s.userId, "UPDATE", "Setting", FOLLOWUP_DAYS_KEY, { value: days });
   revalidatePath("/settings");
 }
 

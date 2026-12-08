@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Plus, Download } from "lucide-react";
-import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
+import { opportunityWhere } from "@/lib/filters";
 import { getDict } from "@/i18n";
 import { requireSession, canWrite } from "@/lib/auth";
 import { lookupOptions, lookupLabel, userOptions } from "@/lib/lookups";
@@ -16,13 +16,7 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
   const s = await requireSession();
   const { t, locale } = await getDict();
 
-  const where: Prisma.OpportunityWhereInput = {};
-  if (sp.stage === "open") where.stage = { notIn: ["WON", "LOST"] };
-  else if (sp.stage) where.stage = sp.stage as Prisma.OpportunityWhereInput["stage"];
-  if (sp.priority) where.priority = sp.priority as Prisma.OpportunityWhereInput["priority"];
-  if (sp.owner) where.ownerId = sp.owner;
-  if (sp.category) where.categoryId = sp.category;
-  if (sp.q) where.OR = [{ title: { contains: sp.q, mode: "insensitive" } }, { account: { name: { contains: sp.q, mode: "insensitive" } } }];
+  const where = opportunityWhere(sp);
 
   const [rows, users, categories] = await Promise.all([
     db.opportunity.findMany({ where, orderBy: [{ stage: "asc" }, { updatedAt: "desc" }], include: { account: { select: { id: true, name: true } }, owner: { select: { name: true } }, category: true } }),
@@ -39,8 +33,8 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
         {canWrite(s.role, "opportunities") && <LinkButton href="/opportunities/new" variant="primary"><Plus size={15} /> {t.opportunity.new}</LinkButton>}
       </PageHeader>
 
-      <form className="card mb-4 grid grid-cols-2 gap-3 p-3 md:grid-cols-6">
-        <input name="q" defaultValue={sp.q} placeholder={`${t.app.search}...`} className="input md:col-span-2" />
+      <form className="card mb-4 filter-bar">
+        <input name="q" defaultValue={sp.q} placeholder={`${t.app.search}...`} className="input filter-wide" />
         <select name="stage" defaultValue={sp.stage ?? ""} className="input">
           <option value="">{t.opportunity.stage}: {t.app.all}</option>
           <option value="open">{t.dashboard.activeOpps}</option>
@@ -48,10 +42,8 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
         </select>
         <Select name="priority" defaultValue={sp.priority} emptyLabel={`${t.opportunity.priority}: ${t.app.all}`} options={(["LOW", "MEDIUM", "HIGH", "URGENT"] as const).map((v) => ({ value: v, label: t.priority[v] }))} />
         <Select name="owner" defaultValue={sp.owner} emptyLabel={`${t.opportunity.owner}: ${t.app.all}`} options={users} />
-        <div className="flex gap-2">
-          <Select name="category" defaultValue={sp.category} emptyLabel={`${t.opportunity.category}: ${t.app.all}`} options={categories} />
-          <button className="btn-secondary">{t.app.filter}</button>
-        </div>
+        <Select name="category" defaultValue={sp.category} emptyLabel={`${t.opportunity.category}: ${t.app.all}`} options={categories} />
+        <button className="btn-secondary">{t.app.filter}</button>
       </form>
 
       <div className="card overflow-x-auto">

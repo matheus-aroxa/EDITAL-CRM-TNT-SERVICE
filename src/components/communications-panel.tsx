@@ -3,7 +3,6 @@ import { db } from "@/lib/db";
 import { getDict } from "@/i18n";
 import { requireSession, canWrite } from "@/lib/auth";
 import { dateTime, fullName, toDateTimeInput } from "@/lib/format";
-import { fillTemplate } from "@/lib/mail";
 import { logCommunication } from "@/actions/communications";
 import { Empty, Collapsible, Badge } from "./ui";
 import EmailComposer from "./email-composer";
@@ -21,10 +20,12 @@ export default async function CommunicationsPanel({ accountId, opportunityId }: 
   ]);
   if (!account) return null;
   const contact = opp?.contact ?? account.contacts[0];
-  const vars = { cliente: account.name, contatto: contact ? fullName(contact) : "", opportunita: opp?.title ?? "", utente: me?.name ?? "" };
-  const filled = templates.map((x) => ({ id: x.id, name: x.name, subject: fillTemplate(x.subject, vars), body: fillTemplate(x.body, vars) }));
+  // {{contatto}} é preenchido no navegador com o nome do destinatário escolhido (DEF-16)
+  const vars = { cliente: account.name, opportunita: opp?.title ?? "", utente: me?.name ?? "" };
+  const raw = templates.map((x) => ({ id: x.id, name: x.name, subject: x.subject, body: x.body }));
   const recipients = [
-    ...account.contacts.filter((c) => c.email).map((c) => ({ email: c.email!, label: fullName(c) })),
+    // o contato do pedido vem primeiro, para ser o destinatário sugerido
+    ...[...account.contacts].sort((a, b) => Number(b.id === contact?.id) - Number(a.id === contact?.id)).filter((c) => c.email).map((c) => ({ email: c.email!, label: fullName(c) })),
     ...(account.email ? [{ email: account.email, label: account.name }] : []),
   ];
   const can = canWrite(s.role, "communications");
@@ -33,9 +34,10 @@ export default async function CommunicationsPanel({ accountId, opportunityId }: 
     <div className="space-y-4">
       {can && (
         <div className="flex flex-wrap gap-2">
-          <Collapsible label={<><Mail size={14} /> {t.communication.sendEmail}</>} className="w-full">
+          <Collapsible closeOnSubmit={false} label={<><Mail size={14} /> {t.communication.sendEmail}</>} className="w-full">
             <EmailComposer
-              templates={filled}
+              templates={raw}
+              vars={vars}
               recipients={recipients}
               accountId={accountId}
               opportunityId={opportunityId}
