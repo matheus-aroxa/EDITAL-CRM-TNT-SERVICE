@@ -26,7 +26,7 @@ export default async function DocumentsPanel({ accountId, opportunityId, ticketI
     <div className="space-y-4">
       {can && (
         <Collapsible label={<><Upload size={14} /> {t.document.upload}</>}>
-          <form action={uploadDocument} className="flex flex-wrap items-end gap-3">
+          <form action={uploadDocument} className="flex flex-wrap items-start gap-3">
             {accountId && <input type="hidden" name="accountId" value={accountId} />}
             {opportunityId && <input type="hidden" name="opportunityId" value={opportunityId} />}
             {ticketId && <input type="hidden" name="ticketId" value={ticketId} />}
@@ -40,7 +40,8 @@ export default async function DocumentsPanel({ accountId, opportunityId, ticketI
                 {CATS.map((c) => <option key={c} value={c}>{t.docCategory[c]}</option>)}
               </select>
             </div>
-            <button className="btn-primary">{t.app.save}</button>
+            {/* rótulo vazio para o botão ficar na linha dos campos, mesmo com a mensagem de erro abaixo do arquivo */}
+            <div><span className="label invisible">.</span><button className="btn-primary">{t.app.save}</button></div>
           </form>
         </Collapsible>
       )}

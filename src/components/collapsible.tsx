@@ -36,10 +36,11 @@ export default function Collapsible({ label, children, className, buttonClass = 
   // fecha depois que o formulário é enviado (a validação do navegador já passou)
   const onSubmitCapture = () => closeOnSubmit && setTimeout(() => setOpen(false), 600);
 
-  const footer = (
-    <div className="mt-3 flex justify-start">
-      <button type="button" className="btn-ghost text-sm" onClick={() => setOpen(false)}>{cancelLabel}</button>
-    </div>
+  // "Annulla" sempre no canto superior direito do painel, na mesma posição em todos os formulários
+  const close = (
+    <button type="button" className="btn-ghost px-2 py-1 text-xs text-slate-500" onClick={() => setOpen(false)}>
+      <X size={14} /> {cancelLabel}
+    </button>
   );
 
   const body = modal ? (
@@ -47,16 +48,15 @@ export default function Collapsible({ label, children, className, buttonClass = 
       <div ref={panel} role="dialog" aria-modal="true" className="max-h-[80vh] w-full max-w-3xl overflow-y-auto rounded-xl border border-line bg-white p-4 text-left shadow-xl sm:p-5" onSubmitCapture={onSubmitCapture}>
         <div className="mb-3 flex items-center justify-between gap-3">
           <div className="font-semibold text-ink">{title}</div>
-          <button type="button" className="btn-ghost p-1" aria-label={cancelLabel} onClick={() => setOpen(false)}><X size={16} /></button>
+          {close}
         </div>
         {children}
-        {footer}
       </div>
     </div>
   ) : (
-    <div ref={panel} className="mt-3 rounded-xl border border-line bg-canvas p-4" onSubmitCapture={onSubmitCapture}>
+    <div ref={panel} className="mt-3 rounded-xl border border-line bg-canvas p-4 pt-2" onSubmitCapture={onSubmitCapture}>
+      <div className="mb-1 flex justify-end">{close}</div>
       {children}
-      {footer}
     </div>
   );
 
