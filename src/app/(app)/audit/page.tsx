@@ -4,11 +4,33 @@ import { db } from "@/lib/db";
 import { getDict } from "@/i18n";
 import { requireSession, canWrite } from "@/lib/auth";
 import { userOptions } from "@/lib/lookups";
-import { dateTime } from "@/lib/format";
+import { dateTime, money } from "@/lib/format";
 import { PageHeader, Badge, Empty, type Tone } from "@/components/ui";
 import Select from "@/components/select";
 
 const actionTone: Record<string, Tone> = { CREATE: "green", UPDATE: "blue", DELETE: "red", LOGIN: "gray", LOGOUT: "gray", EXPORT: "violet", SEND: "teal" };
+
+type Dict = Awaited<ReturnType<typeof getDict>>["t"];
+
+// Traduz o valor de um detalhe (fase, estado, perfil...) para italiano; o que não for conhecido fica como está
+function detailValue(t: Dict, key: string, v: unknown): string {
+  if (Array.isArray(v)) return v.map((x) => detailValue(t, key, x)).join(" → ");
+  if (v === null || v === undefined) return "—";
+  if (typeof v === "boolean") return v ? t.app.yes : t.app.no;
+  if (key === "total" && typeof v === "number") return money(v);
+  if (typeof v !== "string") return String(v);
+  const maps: Record<string, Record<string, string>>[] = [{ stage: t.stage }, { type: t.accountType }, { role: t.roles }];
+  for (const m of maps) if (m[key]) return m[key][v] ?? v;
+  if (key === "status") return t.quoteStatus[v as keyof typeof t.quoteStatus] ?? t.ticketStatus[v as keyof typeof t.ticketStatus] ?? t.activityStatus[v as keyof typeof t.activityStatus] ?? v;
+  return v;
+}
+
+function detailsText(t: Dict, details: unknown): string {
+  if (!details || typeof details !== "object") return "";
+  return Object.entries(details as Record<string, unknown>)
+    .map(([k, v]) => `${t.audit.fields[k] ?? k}: ${detailValue(t, k, v)}`)
+    .join(" · ");
+}
 
 // Registro de atividades (Fase 5): trilha de auditoria, visível só para administradores
 export default async function AuditPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
@@ -34,8 +56,8 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
       <PageHeader title={t.nav.audit} subtitle={`${total}`} />
       <form className="card mb-4 filter-bar">
         <Select name="user" defaultValue={sp.user} emptyLabel={`${t.audit.who}: ${t.app.all}`} options={users} />
-        <Select name="action" defaultValue={sp.action} emptyLabel={`${t.audit.action}: ${t.app.all}`} options={Object.keys(actionTone).map((a) => ({ value: a, label: a }))} />
-        <Select name="entity" defaultValue={sp.entity} emptyLabel={`${t.audit.entity}: ${t.app.all}`} options={entities.map((e) => ({ value: e.entity, label: e.entity }))} />
+        <Select name="action" defaultValue={sp.action} emptyLabel={`${t.audit.action}: ${t.app.all}`} options={Object.keys(actionTone).map((a) => ({ value: a, label: t.audit.actions[a] ?? a }))} />
+        <Select name="entity" defaultValue={sp.entity} emptyLabel={`${t.audit.entity}: ${t.app.all}`} options={entities.map((e) => ({ value: e.entity, label: t.audit.entities[e.entity] ?? e.entity }))} />
         <button className="btn-secondary">{t.app.filter}</button>
       </form>
       <div className="card overflow-x-auto">
@@ -46,9 +68,9 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
               <tr key={r.id}>
                 <td className="whitespace-nowrap">{dateTime(r.createdAt)}</td>
                 <td>{r.user?.name ?? "—"}</td>
-                <td><Badge tone={actionTone[r.action] ?? "gray"}>{r.action}</Badge></td>
-                <td>{r.entity} <span className="text-xs text-slate-400">{r.entityId?.slice(-8)}</span></td>
-                <td className="max-w-md truncate font-mono text-xs text-slate-500">{r.details ? JSON.stringify(r.details) : ""}</td>
+                <td><Badge tone={actionTone[r.action] ?? "gray"}>{t.audit.actions[r.action] ?? r.action}</Badge></td>
+                <td>{t.audit.entities[r.entity] ?? r.entity} <span className="text-xs text-slate-400">{r.entityId?.slice(-8)}</span></td>
+                <td className="max-w-md truncate text-xs text-slate-500">{detailsText(t, r.details)}</td>
               </tr>
             ))}
           </tbody>

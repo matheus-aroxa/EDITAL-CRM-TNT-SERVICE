@@ -1,13 +1,13 @@
 // Textos da interface. O sistema é somente em italiano (escopo 2.6); todo texto visível vem daqui.
 const it = {
-  app: { name: "CRM Tecnico-Commerciale", logout: "Esci", menu: "Menu", language: "Lingua", search: "Cerca", save: "Salva", cancel: "Annulla", edit: "Modifica", delete: "Elimina", create: "Nuovo", back: "Indietro", actions: "Azioni", noData: "Nessun record", confirmDelete: "Confermi l'eliminazione?", all: "Tutti", details: "Dettagli", filter: "Filtra", view: "Apri", yes: "Sì", no: "No", optional: "facoltativo", export: "Esporta", total: "Totale", open: "Apri", close: "Chiudi", add: "Aggiungi", forbidden: "Non hai i permessi per questa azione" },
+  app: { name: "CRM Tecnico-Commerciale", logout: "Esci", menu: "Menu", language: "Lingua", search: "Cerca", save: "Salva", cancel: "Annulla", edit: "Modifica", delete: "Elimina", create: "Nuovo", back: "Indietro", actions: "Azioni", noData: "Nessun record", confirmDelete: "Confermi l'eliminazione?", all: "Tutti", details: "Dettagli", filter: "Filtra", view: "Apri", yes: "Sì", no: "No", optional: "facoltativo", export: "Esporta", total: "Totale", open: "Apri", close: "Chiudi", add: "Aggiungi", forbidden: "Non hai i permessi per questa azione", notFound: "Pagina non trovata", notFoundText: "L'indirizzo richiesto non esiste oppure il contenuto è stato eliminato.", backHome: "Torna alla dashboard" },
   csv: { createdAt: "Creata il", resolvedAt: "Risolta il", closedAt: "Chiusa il" },
   settings: { parameters: "Parametri", followUpDays: "Promemoria follow-up offerte (giorni)", followUpDaysHelp: "Dopo quanti giorni senza risposta un'offerta inviata genera un promemoria per il responsabile." },
   nav: { groupSales: "Vendite", groupOps: "Operatività", groupArchive: "Archivio", groupSystem: "Sistema", dashboard: "Dashboard", accounts: "Clienti e contatti", opportunities: "Richieste e opportunità", pipeline: "Pipeline", agenda: "Agenda", tickets: "Post-vendita", deadlines: "Scadenze", documents: "Documenti", reports: "Report", settings: "Impostazioni", users: "Utenti", audit: "Registro attività", templates: "Modelli e-mail", checklists: "Modelli checklist", lookups: "Classificazioni", notifications: "Notifiche" },
   login: { tagline: "Clienti, sopralluoghi, offerte e assistenza in un unico posto.", title: "Accedi", email: "E-mail", password: "Password", submit: "Accedi", invalid: "E-mail o password non validi" },
   roles: { ADMIN: "Amministratore", SALES: "Commerciale", TECHNICIAN: "Tecnico", VIEWER: "Sola lettura" },
   accountType: { PROSPECT: "Prospect", CUSTOMER: "Cliente", PARTNER: "Partner" },
-  account: { title: "Clienti e contatti", new: "Nuova anagrafica", name: "Nome / Ragione sociale", legalName: "Denominazione legale", vatNumber: "Partita IVA", taxCode: "Codice fiscale", email: "E-mail", phone: "Telefono", website: "Sito web", address: "Indirizzo", city: "Città", province: "Provincia", postalCode: "CAP", country: "Paese", type: "Tipo", sector: "Settore", need: "Esigenza", channel: "Canale di acquisizione", owner: "Responsabile", notes: "Note", contacts: "Contatti", sites: "Siti di intervento", assets: "Impianti e prodotti", overview: "Customer 360", timeline: "Cronologia", exportData: "Esporta dati (GDPR)" },
+  account: { title: "Clienti e contatti", new: "Nuova anagrafica", name: "Nome / Ragione sociale", legalName: "Denominazione legale", vatNumber: "Partita IVA", taxCode: "Codice fiscale", email: "E-mail", phone: "Telefono", website: "Sito web", address: "Indirizzo", city: "Città", province: "Provincia", postalCode: "CAP", country: "Paese", type: "Tipo", sector: "Settore", need: "Esigenza", channel: "Canale di acquisizione", owner: "Responsabile", notes: "Note", contacts: "Contatti", sites: "Siti di intervento", assets: "Impianti e prodotti", overview: "Scheda cliente", timeline: "Cronologia", exportData: "Esporta dati (GDPR)" },
   contact: { new: "Nuovo contatto", firstName: "Nome", lastName: "Cognome", jobTitle: "Ruolo", isPrimary: "Contatto principale" },
   site: { new: "Nuovo sito", name: "Nome del sito", siteType: "Tipo di sito", coordinates: "Coordinate (lat, long)" },
   asset: { new: "Nuovo impianto", name: "Nome", category: "Categoria", brandModel: "Marca / modello", powerKw: "Potenza (kW)", installedAt: "Data di installazione", warrantyUntil: "Garanzia fino al" },
@@ -35,7 +35,20 @@ const it = {
   lookupKind: { SECTOR: "Settori", NEED: "Esigenze", CHANNEL: "Canali di acquisizione", REQUEST_CATEGORY: "Categorie di richiesta", SITE_TYPE: "Tipi di sito" },
   lookup: { label: "Etichetta", new: "Nuova opzione" },
   user: { new: "Nuovo utente", name: "Nome", email: "E-mail", role: "Ruolo", active: "Attivo", password: "Password", passwordHint: "lascia vuoto per non modificare", passwordShort: "La password deve avere almeno 8 caratteri" },
-  audit: { when: "Quando", who: "Chi", action: "Azione", entity: "Entità", details: "Dettagli" },
+  audit: {
+    when: "Quando", who: "Chi", action: "Azione", entity: "Entità", details: "Dettagli",
+    actions: { CREATE: "Creazione", UPDATE: "Modifica", DELETE: "Eliminazione", LOGIN: "Accesso", LOGOUT: "Uscita", EXPORT: "Esportazione", SEND: "Invio" } as Record<string, string>,
+    entities: {
+      Account: "Cliente", Contact: "Contatto", Site: "Sito di intervento", Asset: "Impianto", Note: "Nota", Document: "Documento", Opportunity: "Richiesta", Quote: "Offerta",
+      Activity: "Attività", Ticket: "Post-vendita", Deadline: "Scadenza", Communication: "Comunicazione", Lookup: "Opzione dell'elenco", Setting: "Parametro", User: "Utente",
+      EmailTemplate: "Modello e-mail", Checklist: "Checklist", ChecklistTemplate: "Modello di checklist",
+      accounts: "Elenco clienti", opportunities: "Elenco richieste", tickets: "Elenco post-vendita", deadlines: "Elenco scadenze", activities: "Elenco attività",
+    } as Record<string, string>,
+    fields: {
+      name: "Nome", title: "Titolo", version: "Versione", total: "Totale", status: "Stato", stage: "Fase", type: "Tipo", role: "Ruolo", active: "Attivo",
+      passwordChanged: "Password cambiata", email: "E-mail", value: "Valore", done: "Completata",
+    } as Record<string, string>,
+  },
   dashboard: { title: "Dashboard", activeOpps: "Opportunità attive", pipelineValue: "Valore in pipeline", plannedActivities: "Attività pianificate (7 giorni)", openTickets: "Richieste post-vendita aperte", upcomingDeadlines: "Scadenze (30 giorni)", overdueDeadlines: "Scadenze superate", myAgenda: "Prossime attività", recentOpps: "Opportunità recenti", conversionRate: "Tasso di conversione" },
   reports: { title: "Report", pipelineByStage: "Pipeline per fase", conversions: "Conversioni", quotesIssued: "Offerte emesse", openActivities: "Attività aperte", handlingTimes: "Tempo medio per fase (giorni)", deadlines: "Scadenze", tickets: "Post-vendita", period: "Periodo", from: "Dal", to: "Al", count: "Quantità", value: "Valore", won: "Vinte", lost: "Perse", rate: "Tasso", avgResolution: "Tempo medio di risoluzione (giorni)", byStatus: "Per stato", byType: "Per tipo", daysToClose: "Giorni medi alla chiusura", exportCsv: "Esporta CSV" },
   notification: { title: "Notifiche", markAllRead: "Segna tutte come lette", empty: "Nessuna notifica" },
